@@ -28,6 +28,7 @@ nav button[aria-pressed=true]{color:var(--acc);font-weight:600}
 header{flex:none}section{display:none}section.on{display:block;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 2px 8px}
 #col.on{display:flex;flex-direction:column}
 [hidden]{display:none!important}
+#col #flands{flex:0 0 auto;min-height:36px;padding:4px 8px;font-size:.85rem}#bqty{flex:0 0 64px}#badd{flex:0 0 auto}#prlist{max-height:40vh;overflow-y:auto}#prlist .it{align-items:center;margin:4px 0}#prlist button{flex:none}
 #col .foil{min-height:36px;padding:0 8px;font-size:.85rem}#col #fmz{flex:0 0 auto}#col header{margin:0}
 #col input,#col select,#col #fmz{min-height:36px;padding:4px 8px;font-size:.85rem}
 #col .row{margin:3px 0;flex:none}#col .w{margin:0 0 3px;flex:none}#fm{max-width:78px}
@@ -48,7 +49,7 @@ body.cam #result:not(:empty){position:fixed;z-index:4;left:8px;right:8px;bottom:
 #pips button{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:0;background:none;opacity:.55}
 #pips img{width:100%;height:100%;display:block;border-radius:50%;pointer-events:none}
 #pips [aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px var(--acc),0 0 0 5px var(--gold)}
-#fmz[aria-pressed=true]{border-color:var(--gold);color:var(--gold);font-weight:600}
+#flands[aria-pressed=true],#fmz[aria-pressed=true]{border-color:var(--gold);color:var(--gold);font-weight:600}
 .tile .d{color:var(--gold)}
 #count{font:400 1rem Marcellus,Georgia,serif;color:var(--gold);margin:0}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-rows:max-content;align-content:start;gap:12px;flex:1;min-height:0;overflow-y:auto;padding:4px 1px}
@@ -70,7 +71,7 @@ body.cam #result:not(:empty){position:fixed;z-index:4;left:8px;right:8px;bottom:
 <header><h1>Mi colección Magic</h1><button id="gbtn">Conectar Drive</button></header>
 <nav><button data-t="scan" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>Escanear</button><button data-t="col"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Colección</button><button data-t="decks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h11v14H8zM5 17V3h11"/></svg>Mazos</button><button data-t="file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>Archivo</button></nav>
 <section id="scan" class="on">
-<input id="box" aria-label="Contenedor actual" placeholder="Contenedor actual (ej.: Caja azul)">
+<div class="row"><input id="box" aria-label="Contenedor actual" placeholder="Contenedor (ej.: Caja azul)"><select id="opening" aria-label="Colección que estás abriendo"><option value="">Sobre: cualquiera</option></select></div>
 <div class="row"><select id="lang" aria-label="Idioma"><option value="en">Inglés</option><option value="es">Español</option></select><label class="foil"><input type="checkbox" id="foil"> Foil</label></div>
 <input type="file" id="photo" accept="image/*" capture="environment" hidden>
 <div id="stage"><div id="cam"><video id="video" playsinline muted></video><div id="guide"><i></i></div></div>
@@ -83,15 +84,18 @@ body.cam #result:not(:empty){position:fixed;z-index:4;left:8px;right:8px;bottom:
 <input id="fq" class="w" placeholder="Nombre, tipo o legendaria" aria-label="Buscar por nombre o tipo">
 <div id="pips" role="group" aria-label="Color"><button data-c="W" aria-pressed="false" aria-label="Blanco" title="Blanco"><img src="https://svgs.scryfall.io/card-symbols/W.svg" alt="B"></button><button data-c="U" aria-pressed="false" aria-label="Azul" title="Azul"><img src="https://svgs.scryfall.io/card-symbols/U.svg" alt="U"></button><button data-c="B" aria-pressed="false" aria-label="Negro" title="Negro"><img src="https://svgs.scryfall.io/card-symbols/B.svg" alt="N"></button><button data-c="R" aria-pressed="false" aria-label="Rojo" title="Rojo"><img src="https://svgs.scryfall.io/card-symbols/R.svg" alt="R"></button><button data-c="G" aria-pressed="false" aria-label="Verde" title="Verde"><img src="https://svgs.scryfall.io/card-symbols/G.svg" alt="V"></button><button data-c="none" aria-pressed="false" aria-label="Incoloro" title="Incoloro"><img src="https://svgs.scryfall.io/card-symbols/C.svg" alt="I"></button></div>
 <div class="row"><input id="fm" type="number" min="0" placeholder="Maná" aria-label="Coste de maná"><select id="ft" aria-label="Tipo"><option value="">Tipo: todos</option><option value="Creature">Criatura</option><option value="Instant">Instantáneo</option><option value="Sorcery">Conjuro</option><option value="Enchantment">Encantamiento</option><option value="Artifact">Artefacto</option><option value="Planeswalker">Planeswalker</option><option value="Land">Tierra</option></select><select id="fb" aria-label="Contenedor"></select></div>
-<div class="row"><p id="count"></p><button id="fmz" aria-pressed="false">Ver cartas en mazos</button></div>
+<div class="row"><p id="count"></p><button id="fmz" aria-pressed="false">Ver cartas en mazos</button><button id="flands" aria-pressed="false">Tierras full art</button></div>
 <div id="list"></div>
 </section>
 
 <section id="decks">
 <div class="row"><input id="dn" placeholder="Nombre del mazo"><button id="dadd" class="pri">Crear mazo</button></div>
+<button id="pre" class="w" aria-expanded="false">Agregar un pre-con</button>
+<div id="prepanel" hidden><div class="row"><input id="prq" placeholder="Nombre del pre-con o colección" aria-label="Buscar pre-con"><select id="prlang" aria-label="Idioma del pre-con"><option value="en">Inglés</option><option value="es">Español</option></select></div><p id="prmsg" role="status"></p><div id="prlist"></div></div>
 <select id="dsel" class="w"></select>
 <div id="dadder"><div class="row"><input id="dq" placeholder="Escribí para buscar una carta" aria-label="Buscar carta para el mazo"><select id="dbox" aria-label="Filtrar por contenedor"></select></div>
-<div id="dpick"></div></div>
+<div id="dpick"></div>
+<div class="row"><select id="bland" aria-label="Tierra básica"><option value="Plains">Llanura</option><option value="Island">Isla</option><option value="Swamp">Pantano</option><option value="Mountain">Montaña</option><option value="Forest">Bosque</option><option value="Wastes">Yermo</option></select><input id="bqty" type="number" min="1" value="1" aria-label="Cantidad de tierras"><button id="badd">Sumar tierra</button></div></div>
 <button id="ddis" class="w">Desarmar mazo</button>
 <div id="dpanel" class="it" hidden><div>
 <label>¿Dónde van las cartas?<select id="ddest" class="w"></select></label>
@@ -132,15 +136,23 @@ async function find(text){
     let c;
     if(lang==='en')c=await api('/cards/named?fuzzy='+encodeURIComponent(text));
     else c=(await api('/cards/search?include_multilingual=true&q='+encodeURIComponent(`lang:es "${text}"`))).data[0];
-    prints=(await api('/cards/search?unique=prints&order=released&q='+encodeURIComponent(`!"${c.name}" game:paper`))).data;
-    $('msg').textContent='Revisá que sea la edición y el arte correctos.';
+    const search=q=>api('/cards/search?unique=prints&order=released&q='+encodeURIComponent(q)).then(r=>r.data);
+    const all=await search(`!"${c.name}" game:paper`);
+    const open=$('opening').value;let first=[];
+    if(open){const codes=[open,...sets.filter(x=>x.parent_set_code===open).map(x=>x.code)];
+      first=await search(`!"${c.name}" game:paper (${codes.map(x=>'e:'+x).join(' or ')})`).catch(()=>[]);
+      first.sort((a,b)=>(b.set===open)-(a.set===open))}
+    prints=[...first,...all.filter(p=>!first.some(f=>f.id===p.id))];
+    $('msg').textContent=open&&!first.length?'No está en la colección que estás abriendo. Elegí la edición.':'Revisá que sea la edición y el arte correctos.';
     $('result').innerHTML=`<div id="pv"></div><select id="print" class="w">${prints.map((p,i)=>`<option value="${i}">${esc(p.set_name)} #${esc(p.collector_number)}, ${art(p)}</option>`).join('')}</select><button class="pri w" id="ok">Guardar (Enter)</button><button class="w" id="no">Descartar (Esc)</button>`;
     $('no').onclick=()=>{$('result').innerHTML='';pending=false;$('msg').textContent='Descartada. Mostrá otra carta.'};
     const pick=()=>{const p=prints[$('print').value];return{name:p.name,lang,qty:1,art:art(p),foil:$('foil').checked?'si':'no',box:clean($('box').value),set:p.set,num:p.collector_number,p}};
     const show=()=>$('pv').innerHTML=`<div class="it">${img(pick())}<div><b>${esc(pick().name)}</b></div></div>`;
     $('print').onchange=show;show();
     $('ok').onclick=()=>{
-      const {p,...n}=pick();if(!n.box){$('msg').textContent='Poné un nombre de contenedor antes de guardar.';return}
+      const {p,...n}=pick();
+      if(isBasic(n)&&!isFull(n)){$('msg').textContent='Las tierras básicas normales no se guardan en la colección. Elegí una edición full art o descartá.';return}
+     if(!n.box){$('msg').textContent='Poné un nombre de contenedor antes de guardar.';return}
       const old=cards.find(x=>uid(x)===uid(n)&&x.box===n.box);
       old?old.qty++:cards.push(n);info[key(n)]=slim(p);save();render();
       $('msg').textContent=`Guardada: ${n.name} en ${n.box}. ${stream?'Mostrá la próxima.':'Sacá la próxima foto.'}`;pending=false;$('result').innerHTML='';$('name').value='';$('photo').value='';
@@ -164,21 +176,33 @@ $('photo').onchange=async e=>{
 };
 $('find').onclick=async()=>{const t=$('name').value.trim();if(!t)return;if(stream)pending=true;if(!await find(t))pending=false};
 $('box').value=load('mtg_box','');
+let sets=[];
+(async()=>{try{
+  const types=['expansion','core','masters','draft_innovation','commander','duel_deck','starter','funny','masterpiece','box','arsenal','from_the_vault','premium_deck','planechase','archenemy','eternal'];
+  sets=(await api('/sets')).data.filter(x=>!x.digital&&x.card_count);
+  const today=new Date(Date.now()+12096e5).toISOString().slice(0,10);
+  $('opening').innerHTML='<option value="">Sobre: cualquiera</option>'+sets.filter(x=>types.includes(x.set_type)&&(x.released_at||'')<=today).sort((a,b)=>(b.released_at||'').localeCompare(a.released_at||'')).map(x=>`<option value="${x.code}">${esc(x.name)} (${x.code.toUpperCase()})</option>`).join('');
+  $('opening').value=load('mtg_open','');
+}catch(e){}})();
+$('opening').onchange=()=>{try{localStorage.setItem('mtg_open',JSON.stringify($('opening').value))}catch(e){}};
 $('box').oninput=()=>{try{localStorage.setItem('mtg_box',JSON.stringify($('box').value))}catch(e){}};
 
-const colors=new Set();let showDecks=false;
+const BASIC=/^(Snow-Covered )?(Plains|Island|Swamp|Mountain|Forest|Wastes)$/;
+const isBasic=c=>BASIC.test(c.name),isFull=c=>/Arte completo|Sin bordes/.test(c.art||'');
+const colors=new Set();let showDecks=false,showLands=false;
 function render(){
   const boxes=[...new Set(cards.map(c=>c.box))].sort(),sel=$('fb').value;
   $('fb').innerHTML='<option value="">Contenedor: todos</option>'+boxes.map(b=>`<option>${esc(b)}</option>`).join('');$('fb').value=boxes.includes(sel)?sel:'';
   const words=norm($('fq').value).replace(/legendari[oa]s?/g,'legendary').split(/\s+/).filter(Boolean),mv=$('fm').value,t=$('ft').value;
   const match=c=>{const d=info[key(c)]||{type:'',colors:[]};
     const txt=norm(c.name+' '+d.type);
-    return words.every(w=>txt.includes(w))&&(!$('fb').value||c.box===$('fb').value)&&(mv===''||d.mv==mv)&&d.type.includes(t)&&(colors.has('none')?!d.colors.length:[...colors].every(x=>d.colors.includes(x)))};
+    return (isBasic(c)&&isFull(c))===showLands&&words.every(w=>txt.includes(w))&&(!$('fb').value||c.box===$('fb').value)&&(mv===''||d.mv==mv)&&d.type.includes(t)&&(colors.has('none')?!d.colors.length:[...colors].every(x=>d.colors.includes(x)))};
   const out=cards.map((c,i)=>[c,i]).filter(([c])=>match(c));
   // las cartas de mazos sin contenedor son antiguas y ya figuran en la colección
   const deckOut=showDecks?Object.entries(decks).flatMap(([n,d])=>d.filter(c=>c.box&&!$('fb').value&&match(c)).map(c=>[c,n])):[];
   const inDecks=Object.values(decks).flat().filter(c=>c.box).reduce((s,c)=>s+c.qty,0);
   $('count').textContent=cards.length||inDecks?`${out.concat(deckOut).reduce((s,[c])=>s+c.qty,0)} cartas${inDecks?(showDecks?', incluidas las de mazos':`, ${inDecks} más en mazos`):''}`:'Todavía no hay cartas. Escaneá la primera.';
+  if(showLands&&!out.length&&!deckOut.length)$('count').textContent='No hay tierras full art para mostrar.';
   $('list').innerHTML=out.map(([c,i])=>`<div class="tile">${img(c)}<span class="n">×${c.qty}</span><b>${esc(c.name)}</b><small>${c.lang.toUpperCase()}, ${esc(c.art)}${c.foil==='si'?', foil':''}</small>
   <div class="q"><button data-a="less" data-i="${i}" aria-label="Quitar una">−</button><select data-i="${i}" aria-label="Contenedor">${boxes.map(x=>`<option ${x===c.box?'selected':''}>${esc(x)}</option>`).join('')}<option value="__new">Otro…</option></select><button data-a="more" data-i="${i}" aria-label="Sumar una">+</button></div><button class="to" data-a="deck" data-i="${i}">Agregar a mazo</button></div>`).join('')+deckOut.map(([c,n])=>`<div class="tile">${img(c)}<span class="n">×${c.qty}</span><b>${esc(c.name)}</b><small>${c.lang.toUpperCase()}, ${esc(c.art||'Normal')}${c.foil==='si'?', foil':''}</small><small class="d">En el mazo ${esc(n)}</small></div>`).join('');
   renderDecks();
@@ -193,6 +217,7 @@ $('pips').onclick=e=>{const v=e.target.dataset.c;if(!v)return;
   if(colors.has(v))colors.delete(v);
   else{if(v==='none')colors.clear();else colors.delete('none');colors.add(v)}
   $('pips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',colors.has(b.dataset.c)));render()};
+$('flands').onclick=()=>{showLands=!showLands;$('flands').setAttribute('aria-pressed',showLands);render()};
 $('fmz').onclick=()=>{showDecks=!showDecks;$('fmz').setAttribute('aria-pressed',showDecks);$('fmz').textContent=showDecks?'Ocultar cartas en mazos':'Ver cartas en mazos';render()};
 
 function toBox(c,box,qty){
@@ -228,6 +253,60 @@ $('dsel').onchange=()=>{$('dpanel').hidden=true;renderDecks()};
 $('dadd').onclick=()=>{const n=clean($('dn').value);if(!n)return;decks[n]=decks[n]||[];$('dn').value='';save();renderDecks();$('dsel').value=n;renderDecks()};
 $('dq').oninput=$('dbox').oninput=renderPick;
 $('dpick').onclick=e=>{const i=e.target.dataset.i;if(i!==undefined)toDeck($('dsel').value,cards[i])};
+$('badd').onclick=async()=>{const name=$('dsel').value,d=decks[name],land=$('bland').value,n=Math.min(99,Math.max(1,+$('bqty').value||1));if(!d)return;
+  let e=d.find(x=>!x.box&&x.name===land);
+  if(!e){try{const c=await api('/cards/named?exact='+land);info[key({set:c.set,num:c.collector_number})]=slim(c);
+      e={name:land,set:c.set,num:c.collector_number,lang:'en',foil:'no',qty:0,box:'',basic:true,art:'Normal'};d.push(e)}
+    catch(x){return alert('No pude cargar la tierra. Revisá la conexión.')}}
+  e.qty+=n;save();render()};
+
+// listas de mazos preconstruidos: MTGJSON y, si falla, el repositorio público del que se nutre
+let preList=null;
+const getJson=async u=>{const r=await fetch(u);if(!r.ok)throw r.status;return r.json()};
+async function loadPrecons(){
+  try{const l=(await getJson('https://mtgjson.com/api/v5/DeckList.json')).data;
+    return l.map(d=>({name:d.name,set:d.code,date:d.releaseDate||'',type:d.type,cards:async()=>{
+      const x=(await getJson(`https://mtgjson.com/api/v5/decks/${d.fileName}.json`)).data;
+      return [...(x.commander||[]),...x.mainBoard].map(c=>({name:c.name,set:c.setCode.toLowerCase(),num:String(c.number),qty:c.count,foil:c.isFoil?'si':'no'}))}}))}
+  catch(e){const l=await getJson('https://raw.githubusercontent.com/taw/magic-preconstructed-decks-data/master/decks_v2.json');
+    return l.map(d=>({name:d.name,set:d.set_code,date:d.release_date||'',type:d.type,cards:async()=>
+      [...(d.commander||[]),...d.cards].map(c=>({name:c.name,set:c.set_code.toLowerCase(),num:String(c.number),qty:c.count,foil:c.foil?'si':'no'}))}))}
+}
+let found=[];
+function renderPre(){
+  if(!preList)return;
+  const words=norm($('prq').value).split(/\s+/).filter(Boolean);
+  found=preList.filter(d=>{const t=norm(`${d.name} ${d.set} ${d.type} ${d.date}`);return words.every(w=>t.includes(w))}).slice(0,30);
+  $('prlist').innerHTML=found.map((d,i)=>`<div class="it"><div><b>${esc(d.name)}</b><br><small>${esc(d.set.toUpperCase())}, ${esc(d.date.slice(0,4))}, ${esc(d.type)}</small></div><button data-i="${i}">Crear mazo</button></div>`).join('')||'<p>No encontré ningún pre-con con ese nombre.</p>';
+}
+$('pre').onclick=async()=>{const hide=!$('prepanel').hidden;$('prepanel').hidden=hide;$('pre').setAttribute('aria-expanded',!hide);
+  if(hide||preList)return;
+  $('prmsg').textContent='Cargando la lista de pre-con…';
+  try{preList=(await loadPrecons()).sort((a,b)=>b.date.localeCompare(a.date));$('prmsg').textContent='';renderPre()}
+  catch(e){$('prmsg').textContent='No pude cargar la lista. Revisá la conexión y volvé a tocar el botón.'}};
+$('prq').oninput=renderPre;
+let adding=false;
+async function addPrecon(d){
+  if(adding)return;adding=true;$('prmsg').textContent='Cargando '+d.name+'…';
+  try{
+    const list=await d.cards(),data={};
+    const ids=[...new Map(list.map(c=>[key(c),{set:c.set,collector_number:c.num}])).values()];
+    for(let i=0;i<ids.length;i+=75){const r=await api('/cards/collection',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifiers:ids.slice(i,i+75)})});
+      r.data.forEach(c=>{const k=c.set+'/'+c.collector_number;info[k]=slim(c);data[k]=c})}
+    const total=list.reduce((a,c)=>a+c.qty,0);
+    if(!confirm(`Se va a crear el mazo “${d.name}” con ${total} cartas. ¿Seguir?`)){$('prmsg').textContent='';return}
+    let name=clean(d.name),n=2;while(decks[name])name=clean(d.name)+' ('+n+++')';
+    const lang=$('prlang').value,deck=decks[name]=[];
+    list.forEach(c=>{const sc=data[key(c)],e={name:clean(sc?sc.name:c.name),set:c.set,num:c.num,lang,foil:c.foil,qty:c.qty,art:sc?art(sc):'Normal'};
+      // las básicas normales nunca pasan a la colección; el resto puede volver a un contenedor al desarmar
+      if(isBasic(e)&&!isFull(e)){e.box='';e.basic=true}else e.box=name;
+      const old=deck.find(x=>uid(x)===uid(e)&&x.box===e.box);old?old.qty+=e.qty:deck.push(e)});
+    save();render();$('dsel').value=name;renderDecks();
+    $('prepanel').hidden=true;$('pre').setAttribute('aria-expanded',false);$('prmsg').textContent='';
+  }catch(e){$('prmsg').textContent='No pude cargar ese pre-con. Revisá la conexión.'}
+  finally{adding=false}
+}
+$('prlist').onclick=e=>{const i=e.target.dataset.i;if(i!==undefined)addPrecon(found[i])};
 let picked;
 const closeSheet=()=>$('sheet').hidden=true;
 function openSheet(c){picked=c;$('sname').textContent='Agregar '+c.name+' a…';$('snew').value='';
@@ -255,14 +334,14 @@ $('dok').onclick=()=>{const n=$('dsel').value,d=decks[n],v=$('ddest').value;if(!
 
 function toText(cs,ds){
   const L=['nombre;idioma;cantidad;arte;foil;contenedor;edicion;numero',...cs.map(c=>[c.name,c.lang,c.qty,c.art,c.foil,c.box,c.set,c.num].join(';'))];
-  for(const [n,d] of Object.entries(ds)){L.push('#MAZO;'+n);d.forEach(c=>L.push(['#CARTA',c.name,c.set,c.num,c.lang,c.foil,c.qty,...(c.box?[c.box,c.art||'Normal']:[])].join(';')))}
+  for(const [n,d] of Object.entries(ds)){L.push('#MAZO;'+n);d.forEach(c=>L.push(['#CARTA',c.name,c.set,c.num,c.lang,c.foil,c.qty,...(c.basic?['*','Normal']:c.box?[c.box,c.art||'Normal']:[])].join(';')))}
   return L.join('\n');
 }
 function parse(text){
   const nc=[],nd={};let d;
   for(const l of text.split(/\r?\n/).slice(1)){const p=l.split(';');
     if(p[0]==='#MAZO')d=nd[p[1]]=[];
-    else if(p[0]==='#CARTA'&&d)d.push({name:p[1],set:p[2],num:p[3],lang:p[4],foil:p[5],qty:+p[6]||1,...(p[7]?{box:p[7],art:p[8]}:{})});
+    else if(p[0]==='#CARTA'&&d)d.push({name:p[1],set:p[2],num:p[3],lang:p[4],foil:p[5],qty:+p[6]||1,...(p[7]==='*'?{box:'',art:'Normal',basic:true}:p[7]?{box:p[7],art:p[8]}:{})});
     else if(p.length>=8)nc.push({name:p[0],lang:p[1],qty:+p[2]||1,art:p[3],foil:p[4],box:p[5],set:p[6],num:p[7]})}
   return {cards:nc,decks:nd};
 }
