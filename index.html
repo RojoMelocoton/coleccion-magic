@@ -56,10 +56,17 @@ body.cam #result:not(:empty){position:fixed;z-index:4;left:8px;right:8px;bottom:
 @media(max-height:520px){#col.on{display:block}#list{overflow:visible}}
 .tile .to{width:100%;margin-top:4px}
 #list .tile img,#dlist img,#dpick img{cursor:zoom-in}
-#zoom{position:fixed;inset:0;z-index:9;background:#000d;display:flex;align-items:center;justify-content:center;padding:12px;cursor:zoom-out}
-#zoom img{width:auto;height:auto;max-width:100%;max-height:100%;aspect-ratio:63/88;border-radius:4.5%/3.3%}
+#zoom{position:fixed;inset:0;z-index:9;background:#000e;display:flex;flex-direction:column;justify-content:center;color:#fff}
+#zoom p{text-align:center;margin:4px 0;font-size:.85rem}#zclose{position:absolute;top:8px;right:8px;z-index:1;width:42px}
+#zoomrow{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;max-height:100%}
+.zc{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;padding:0 12px;overflow-y:auto}
+.zc img{flex:none;height:min(62vh,calc((100vw - 24px)*88/63));aspect-ratio:63/88;border-radius:4.5%/3.3%}
+.zc .q{display:flex;gap:6px;width:min(100%,300px)}.zc .q select{flex:1;min-width:0}.zc .to{width:min(100%,300px);margin-top:6px;flex:none}
+#openq{min-width:0}#scan .row{position:relative}#openlist{position:absolute;top:100%;left:0;right:0;z-index:6;max-height:45vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #0005}
+#openlist button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0}#openlist small{color:var(--dim)}#openlist p{padding:0 12px}
+#fsort{flex:0 0 112px}
 #dpick{max-height:38vh;overflow-y:auto}#dpick .it{margin:4px 0;align-items:center}#dpick img{width:36px;height:50px}#dpick button{flex:none}
-#sheet{position:fixed;inset:0;z-index:8;background:#0008;display:flex;align-items:flex-end;justify-content:center}#sheet[hidden]{display:none}
+#sheet{position:fixed;inset:0;z-index:10;background:#0008;display:flex;align-items:flex-end;justify-content:center}#sheet[hidden]{display:none}
 #sheet>div{background:var(--card);border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));width:100%;max-width:640px;max-height:75vh;overflow:auto}
 .tile{position:relative;min-width:0;font-size:.8rem}.tile img{width:100%;aspect-ratio:63/88;border-radius:5%/3.6%;background:var(--card);display:block}
 .tile .n{position:absolute;top:6px;right:6px;background:#17142ae6;color:#f4d88a;border-radius:99px;padding:2px 9px;font-weight:700}
@@ -71,7 +78,7 @@ body.cam #result:not(:empty){position:fixed;z-index:4;left:8px;right:8px;bottom:
 <header><h1>Mi colección Magic</h1><button id="gbtn">Conectar Drive</button></header>
 <nav><button data-t="scan" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>Escanear</button><button data-t="col"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Colección</button><button data-t="decks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h11v14H8zM5 17V3h11"/></svg>Mazos</button><button data-t="file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>Archivo</button></nav>
 <section id="scan" class="on">
-<div class="row"><input id="box" aria-label="Contenedor actual" placeholder="Contenedor (ej.: Caja azul)"><select id="opening" aria-label="Colección que estás abriendo"><option value="">Sobre: cualquiera</option></select></div>
+<div class="row"><input id="box" aria-label="Contenedor actual" placeholder="Contenedor (ej.: Caja azul)"><input id="openq" type="search" autocomplete="off" placeholder="Sobre: cualquiera" aria-label="Buscar la colección que estás abriendo" role="combobox" aria-expanded="false"><div id="openlist" hidden></div></div>
 <div class="row"><select id="lang" aria-label="Idioma"><option value="en">Inglés</option><option value="es">Español</option></select><label class="foil"><input type="checkbox" id="foil"> Foil</label></div>
 <input type="file" id="photo" accept="image/*" capture="environment" hidden>
 <div id="stage"><div id="cam"><video id="video" playsinline muted></video><div id="guide"><i></i></div></div>
@@ -81,7 +88,7 @@ body.cam #result:not(:empty){position:fixed;z-index:4;left:8px;right:8px;bottom:
 </section>
 
 <section id="col">
-<input id="fq" class="w" placeholder="Nombre, tipo o legendaria" aria-label="Buscar por nombre o tipo">
+<div class="row"><input id="fq" placeholder="Nombre o tipo" aria-label="Buscar por nombre, tipo o legendaria"><select id="fsort" aria-label="Ordenar"><option value="name">A-Z</option><option value="mvup">Maná ↑</option><option value="mvdown">Maná ↓</option><option value="color">Color</option><option value="type">Tipo</option><option value="box">Contenedor</option></select></div>
 <div id="pips" role="group" aria-label="Color"><button data-c="W" aria-pressed="false" aria-label="Blanco" title="Blanco"><img src="https://svgs.scryfall.io/card-symbols/W.svg" alt="B"></button><button data-c="U" aria-pressed="false" aria-label="Azul" title="Azul"><img src="https://svgs.scryfall.io/card-symbols/U.svg" alt="U"></button><button data-c="B" aria-pressed="false" aria-label="Negro" title="Negro"><img src="https://svgs.scryfall.io/card-symbols/B.svg" alt="N"></button><button data-c="R" aria-pressed="false" aria-label="Rojo" title="Rojo"><img src="https://svgs.scryfall.io/card-symbols/R.svg" alt="R"></button><button data-c="G" aria-pressed="false" aria-label="Verde" title="Verde"><img src="https://svgs.scryfall.io/card-symbols/G.svg" alt="V"></button><button data-c="none" aria-pressed="false" aria-label="Incoloro" title="Incoloro"><img src="https://svgs.scryfall.io/card-symbols/C.svg" alt="I"></button></div>
 <div class="row"><input id="fm" type="number" min="0" placeholder="Maná" aria-label="Coste de maná"><select id="ft" aria-label="Tipo"><option value="">Tipo: todos</option><option value="Creature">Criatura</option><option value="Instant">Instantáneo</option><option value="Sorcery">Conjuro</option><option value="Enchantment">Encantamiento</option><option value="Artifact">Artefacto</option><option value="Planeswalker">Planeswalker</option><option value="Land">Tierra</option></select><select id="fb" aria-label="Contenedor"></select></div>
 <div class="row"><p id="count"></p><button id="fmz" aria-pressed="false">Ver cartas en mazos</button><button id="flands" aria-pressed="false">Tierras full art</button></div>
@@ -113,7 +120,7 @@ body.cam #result:not(:empty){position:fixed;z-index:4;left:8px;right:8px;bottom:
 <p><small>Esta es una aplicación no oficial, hecha por un fan. No está aprobada ni respaldada por Wizards of the Coast. Parte del material que muestra (cartas y símbolos) es propiedad de Wizards of the Coast. ©Wizards of the Coast LLC. Datos e imágenes de Scryfall.</small></p>
 </section>
 
-<div id="zoom" hidden role="dialog" aria-label="Carta ampliada"><img alt=""></div>
+<div id="zoom" hidden role="dialog" aria-label="Carta ampliada"><button id="zclose" aria-label="Cerrar">✕</button><p id="zcount"></p><div id="zoomrow"></div></div>
 <div id="sheet" hidden><div role="dialog" aria-label="Agregar a un mazo"><p><b id="sname"></b></p><div id="sdecks"></div><div class="row"><input id="snew" placeholder="Mazo nuevo" aria-label="Nombre del mazo nuevo"><button id="sadd" class="pri">Crear y agregar</button></div><button id="sclose" class="w">Cancelar</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -138,7 +145,7 @@ async function find(text){
     else c=(await api('/cards/search?include_multilingual=true&q='+encodeURIComponent(`lang:es "${text}"`))).data[0];
     const search=q=>api('/cards/search?unique=prints&order=released&q='+encodeURIComponent(q)).then(r=>r.data);
     const all=await search(`!"${c.name}" game:paper`);
-    const open=$('opening').value;let first=[];
+    const open=openSet;let first=[];
     if(open){const codes=[open,...sets.filter(x=>x.parent_set_code===open).map(x=>x.code)];
       first=await search(`!"${c.name}" game:paper (${codes.map(x=>'e:'+x).join(' or ')})`).catch(()=>[]);
       first.sort((a,b)=>(b.set===open)-(a.set===open))}
@@ -176,20 +183,57 @@ $('photo').onchange=async e=>{
 };
 $('find').onclick=async()=>{const t=$('name').value.trim();if(!t)return;if(stream)pending=true;if(!await find(t))pending=false};
 $('box').value=load('mtg_box','');
-let sets=[];
+let sets=[],openable=[],openSet=load('mtg_open','');
+const openLabel=()=>{const x=sets.find(x=>x.code===openSet);return x?`${x.name} (${x.code.toUpperCase()})`:''};
+function renderSets(q){
+  const words=norm(q).split(/\s+/).filter(Boolean);
+  const hits=openable.filter(x=>{const t=norm(`${x.name} ${x.code} ${x.released_at}`);return words.every(w=>t.includes(w))});
+  $('openlist').innerHTML='<button data-c="">Cualquiera</button>'+hits.slice(0,60).map(x=>`<button data-c="${x.code}">${esc(x.name)} <small>${x.code.toUpperCase()}, ${(x.released_at||'').slice(0,4)}</small></button>`).join('')+(hits.length?hits.length>60?'<p>Seguí escribiendo para ver más.</p>':'':'<p>'+(openable.length?'Ninguna coincide.':'No se pudo cargar la lista. Revisá la conexión.')+'</p>');
+}
+const showSets=v=>{$('openlist').hidden=!v;$('openq').setAttribute('aria-expanded',v)};
+$('openq').onfocus=()=>{$('openq').value='';renderSets('');showSets(true)};
+$('openq').oninput=()=>{renderSets($('openq').value);showSets(true)};
+$('openq').onblur=()=>{showSets(false);$('openq').value=openLabel()};
+$('openlist').onmousedown=e=>e.preventDefault();
+$('openlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;openSet=b.dataset.c;
+  try{localStorage.setItem('mtg_open',JSON.stringify(openSet))}catch(x){}$('openq').blur()};
 (async()=>{try{
   const types=['expansion','core','masters','draft_innovation','commander','duel_deck','starter','funny','masterpiece','box','arsenal','from_the_vault','premium_deck','planechase','archenemy','eternal'];
   sets=(await api('/sets')).data.filter(x=>!x.digital&&x.card_count);
   const today=new Date(Date.now()+12096e5).toISOString().slice(0,10);
-  $('opening').innerHTML='<option value="">Sobre: cualquiera</option>'+sets.filter(x=>types.includes(x.set_type)&&(x.released_at||'')<=today).sort((a,b)=>(b.released_at||'').localeCompare(a.released_at||'')).map(x=>`<option value="${x.code}">${esc(x.name)} (${x.code.toUpperCase()})</option>`).join('');
-  $('opening').value=load('mtg_open','');
+  openable=sets.filter(x=>types.includes(x.set_type)&&(x.released_at||'')<=today).sort((a,b)=>(b.released_at||'').localeCompare(a.released_at||''));
+  if(document.activeElement===$('openq'))renderSets($('openq').value);else $('openq').value=openLabel();
 }catch(e){}})();
-$('opening').onchange=()=>{try{localStorage.setItem('mtg_open',JSON.stringify($('opening').value))}catch(e){}};
-$('box').oninput=()=>{try{localStorage.setItem('mtg_box',JSON.stringify($('box').value))}catch(e){}};
-
 const BASIC=/^(Snow-Covered )?(Plains|Island|Swamp|Mountain|Forest|Wastes)$/;
 const isBasic=c=>BASIC.test(c.name),isFull=c=>/Arte completo|Sin bordes/.test(c.art||'');
 const colors=new Set();let showDecks=false,showLands=false;
+const controls=(c,i,boxes)=>`<div class="q"><button data-a="less" data-i="${i}" aria-label="Quitar una">−</button><select data-i="${i}" aria-label="Contenedor">${boxes.map(x=>`<option ${x===c.box?'selected':''}>${esc(x)}</option>`).join('')}<option value="__new">Otro…</option></select><button data-a="more" data-i="${i}" aria-label="Sumar una">+</button></div><button class="to" data-a="deck" data-i="${i}">Agregar a mazo</button>`;
+const TYPES=['Creature','Planeswalker','Instant','Sorcery','Enchantment','Artifact','Land'];
+function compare(a,b){
+  const m=$('fsort').value,d=c=>info[key(c)]||{type:'',colors:[],mv:0},x=d(a),y=d(b);
+  const col=v=>v.colors.length>1?5:v.colors.length?'WUBRG'.indexOf(v.colors[0]):6;
+  const typ=v=>{const n=TYPES.findIndex(t=>v.type.includes(t));return n<0?9:n};
+  const r=m==='mvup'?x.mv-y.mv:m==='mvdown'?y.mv-x.mv:m==='color'?col(x)-col(y):m==='type'?typ(x)-typ(y):m==='box'?a.box.localeCompare(b.box):0;
+  return r||a.name.localeCompare(b.name);
+}
+
+// carta ampliada: todos los artes que se tienen con ese nombre
+let zName='',zFrom='';
+function renderZoom(){
+  const boxes=[...new Set(cards.map(c=>c.box))].sort(),inDeck=(n,d)=>d.filter(c=>c.name===zName).map(c=>({c,note:'En el mazo '+n}));
+  const mine=cards.map((c,i)=>({c,i})).filter(x=>x.c.name===zName);
+  const list=zFrom==='dlist'?inDeck($('dsel').value,decks[$('dsel').value]||[]):zFrom==='dpick'?mine.map(x=>({c:x.c,note:x.c.box})):
+    [...mine,...Object.entries(decks).flatMap(([n,d])=>inDeck(n,d.filter(c=>c.box)))];
+  if(!list.length)return closeZoom();
+  const top=$('zoomrow').scrollLeft;
+  $('zcount').textContent=list.length>1?`${list.length} versiones. Deslizá para verlas.`:'';
+  $('zoomrow').innerHTML=list.map(({c,i,note})=>`<div class="zc">${img(c).replace('version=small','version=large').replace('loading="lazy" ','')}
+    <p><b>${esc(c.name)}</b><br>${c.set.toUpperCase()} #${esc(c.num)}, ${c.lang.toUpperCase()}, ${esc(c.art||'Normal')}${c.foil==='si'?', foil':''}<br>×${c.qty}${note?', '+esc(note):''}</p>
+    ${i!==undefined&&zFrom==='list'?controls(c,i,boxes):''}</div>`).join('');
+  $('zoomrow').scrollLeft=top;
+}
+function closeZoom(){$('zoom').hidden=true}
+
 function render(){
   const boxes=[...new Set(cards.map(c=>c.box))].sort(),sel=$('fb').value;
   $('fb').innerHTML='<option value="">Contenedor: todos</option>'+boxes.map(b=>`<option>${esc(b)}</option>`).join('');$('fb').value=boxes.includes(sel)?sel:'';
@@ -203,16 +247,24 @@ function render(){
   const inDecks=Object.values(decks).flat().filter(c=>c.box).reduce((s,c)=>s+c.qty,0);
   $('count').textContent=cards.length||inDecks?`${out.concat(deckOut).reduce((s,[c])=>s+c.qty,0)} cartas${inDecks?(showDecks?', incluidas las de mazos':`, ${inDecks} más en mazos`):''}`:'Todavía no hay cartas. Escaneá la primera.';
   if(showLands&&!out.length&&!deckOut.length)$('count').textContent='No hay tierras full art para mostrar.';
-  $('list').innerHTML=out.map(([c,i])=>`<div class="tile">${img(c)}<span class="n">×${c.qty}</span><b>${esc(c.name)}</b><small>${c.lang.toUpperCase()}, ${esc(c.art)}${c.foil==='si'?', foil':''}</small>
-  <div class="q"><button data-a="less" data-i="${i}" aria-label="Quitar una">−</button><select data-i="${i}" aria-label="Contenedor">${boxes.map(x=>`<option ${x===c.box?'selected':''}>${esc(x)}</option>`).join('')}<option value="__new">Otro…</option></select><button data-a="more" data-i="${i}" aria-label="Sumar una">+</button></div><button class="to" data-a="deck" data-i="${i}">Agregar a mazo</button></div>`).join('')+deckOut.map(([c,n])=>`<div class="tile">${img(c)}<span class="n">×${c.qty}</span><b>${esc(c.name)}</b><small>${c.lang.toUpperCase()}, ${esc(c.art||'Normal')}${c.foil==='si'?', foil':''}</small><small class="d">En el mazo ${esc(n)}</small></div>`).join('');
+  const groups=new Map();
+  out.forEach(x=>{const n=x[0].name;groups.has(n)?groups.get(n).push(x):groups.set(n,[x])});
+  const sorted=[...groups.values()].sort((a,b)=>compare(a[0][0],b[0][0]));
+  $('list').innerHTML=sorted.map(g=>{const [c,i]=g[0],qty=g.reduce((t,[x])=>t+x.qty,0);
+    const head=`<div class="tile">${img(c)}<span class="n">×${qty}</span><b>${esc(c.name)}</b>`;
+    if(g.length>1)return head+`<small>${g.length} versiones. Tocá la carta.</small></div>`;
+    return head+`<small>${c.lang.toUpperCase()}, ${esc(c.art)}${c.foil==='si'?', foil':''}</small>${controls(c,i,boxes)}</div>`}).join('')+deckOut.map(([c,n])=>`<div class="tile">${img(c)}<span class="n">×${c.qty}</span><b>${esc(c.name)}</b><small>${c.lang.toUpperCase()}, ${esc(c.art||'Normal')}${c.foil==='si'?', foil':''}</small><small class="d">En el mazo ${esc(n)}</small></div>`).join('');
+  if(!$('zoom').hidden)renderZoom();
   renderDecks();
 }
-$('list').onclick=e=>{const {a,i}=e.target.dataset;if(!a)return;const c=cards[i];
+function cardAction(e){const {a,i}=e.target.dataset;if(!a)return;const c=cards[i];
   if(a==='deck')return openSheet(c);
-  if(a==='more')c.qty++;else if(c.qty>1)c.qty--;else if(confirm('¿Borrar '+c.name+'?'))cards.splice(i,1);save();render()};
-$('list').onchange=e=>{const c=cards[e.target.dataset.i];let v=e.target.value;
-  if(v==='__new')v=clean(prompt('Nombre del contenedor')||'');if(v)c.box=v;save();render()};
-['fq','fm','ft','fb'].forEach(id=>$(id).oninput=render);
+  if(a==='more')c.qty++;else if(c.qty>1)c.qty--;else if(confirm('¿Borrar '+c.name+'?'))cards.splice(i,1);save();render()}
+function moveCard(e){const c=cards[e.target.dataset.i];if(!c)return;let v=e.target.value;
+  if(v==='__new')v=clean(prompt('Nombre del contenedor')||'');if(v)c.box=v;save();render()}
+$('list').onclick=cardAction;
+$('list').onchange=moveCard;
+['fq','fm','ft','fb','fsort'].forEach(id=>$(id).oninput=render);
 $('pips').onclick=e=>{const v=e.target.dataset.c;if(!v)return;
   if(colors.has(v))colors.delete(v);
   else{if(v==='none')colors.clear();else colors.delete('none');colors.add(v)}
@@ -496,12 +548,13 @@ function connect(pick){
 }
 $('gbtn').onclick=()=>mode==='drive'?connect(false):document.querySelector('nav [data-t=file]').click();
 $('fmode').onchange=e=>setMode(e.target.value);
-document.addEventListener('click',e=>{const t=e.target;
-  if(t.tagName!=='IMG'||!t.closest('#list,#dlist,#dpick'))return;
-  const z=$('zoom').firstElementChild,small=t.currentSrc||t.src;
-  z.alt=t.alt;z.onerror=()=>{z.onerror=null;z.src=small};z.src=small.replace('version=small','version=large');$('zoom').hidden=false});
-$('zoom').onclick=()=>$('zoom').hidden=true;
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom').hidden=true});
+document.addEventListener('click',e=>{const t=e.target,w=t.tagName==='IMG'&&t.closest('#list,#dlist,#dpick');
+  if(!w)return;zName=t.alt;zFrom=w.id;$('zoom').hidden=false;$('zoomrow').innerHTML='';renderZoom();
+  const v=[...$('zoomrow').querySelectorAll('.zc')].find(x=>x.querySelector('img').src.split('?')[0]===t.src.split('?')[0]);if(v)$('zoomrow').scrollLeft=v.offsetLeft-$('zoomrow').offsetLeft});
+$('zclose').onclick=closeZoom;
+$('zoom').onclick=e=>{if(e.target.closest('[data-a]'))return cardAction(e);if(!e.target.closest('select,button,p'))closeZoom()};
+$('zoom').onchange=moveCard;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeZoom()});
 $('gfolder').onclick=()=>connect(true);
 $('fmode').value=mode;
 if(mode==='local')localStatus();
