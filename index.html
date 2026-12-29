@@ -24,8 +24,12 @@ body{padding:8px}h1{margin:0 0 4px;font-size:1.2rem}p{margin:4px 0}
 input,select,button{padding:8px}.row{margin:4px 0}.w{margin:2px 0}
 nav.row{flex-wrap:nowrap}nav.row>*{min-width:0;padding:8px 2px;font-size:.9rem}
 #scan .row>*{min-width:0}
-body.cam h1,body.cam #manual{display:none}
-body.found #cam{display:none!important}
+body.cam h1{display:none}
+#stage{position:relative}
+body.cam #cam{height:calc(100vh - 300px);height:calc(100dvh - 300px);min-height:260px}
+body.cam #result:not(:empty){position:absolute;left:0;right:0;bottom:0;max-height:100%;overflow:auto;box-sizing:border-box;padding:8px;border-radius:10px;background:var(--bg);box-shadow:0 0 0 2px var(--acc)}
+body.cam #pv .it{margin:0 0 4px;padding:4px}body.cam #pv .it img{height:20vh;height:20dvh}
+body.cam #ok,body.cam #no{width:calc(50% - 3px);margin:2px 0}body.cam #no{margin-left:6px}
 #pv .it{justify-content:center}#pv .it img{width:auto;height:30vh;height:30dvh}#pv .it div{flex:0 1 40%}
 </style></head><body>
 <h1>Mi colección Magic</h1>
@@ -34,11 +38,11 @@ body.found #cam{display:none!important}
 <section id="scan" class="on">
 <label>Contenedor actual<input id="box" class="w" placeholder="Ej.: Caja azul"></label>
 <div class="row"><select id="lang"><option value="en">Inglés</option><option value="es">Español</option></select><label><input type="checkbox" id="foil"> Es foil</label></div>
-<div id="cam"><video id="video" playsinline muted></video><div id="guide"><i></i></div></div>
 <input type="file" id="photo" accept="image/*" capture="environment" hidden>
 <div class="row" id="manual"><input id="name" placeholder="O escribí el nombre"><button id="find">Buscar carta</button></div>
 <p id="msg" role="status">La app no se está ejecutando. Abrí este archivo con Chrome, no con la vista previa.</p>
-<div id="result"></div>
+<div id="stage"><div id="cam"><video id="video" playsinline muted></video><div id="guide"><i></i></div></div>
+<div id="result"></div></div>
 </section>
 
 <section id="col">
@@ -115,7 +119,7 @@ $('photo').onchange=async e=>{
     $('name').value=line;find(line);
   }catch(x){$('msg').textContent='No pude leer el nombre. Probá con más luz o escribilo abajo.'}
 };
-$('find').onclick=()=>$('name').value.trim()&&find($('name').value.trim());
+$('find').onclick=async()=>{const t=$('name').value.trim();if(!t)return;if(stream)pending=true;if(!await find(t))pending=false};
 $('box').value=load('mtg_box','');
 $('box').oninput=()=>{try{localStorage.setItem('mtg_box',JSON.stringify($('box').value))}catch(e){}};
 
@@ -172,14 +176,16 @@ $('imp').onchange=async e=>{
 };
 let stream=null,pending=false,worker=null,last='';
 function stopCam(){stream&&stream.getTracks().forEach(t=>t.stop());stream=null;pending=false;last='';$('cam').style.display='none';document.body.classList.remove('cam');}
-let noLive=false;
-async function startScan(){
-  if(stream){stopCam();$('msg').textContent='Cámara apagada. Tocá Escanear para seguir.';return}
+let noLive=false,starting=false;
+async function startScan(auto){
+  if(stream||starting)return;
+  if(auto&&noLive){$('msg').textContent='Tocá Escanear para sacar una foto.';return}
   if(noLive||!navigator.mediaDevices?.getUserMedia){$('msg').textContent='Sacá la foto con la carta derecha y ocupando el cuadro.';$('photo').click();return}
-  const v=$('video');
+  const v=$('video');starting=true;
   try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920},height:{ideal:1080},facingMode:'environment'}})}
-  catch(e){noLive=true;$('msg').textContent='No pude abrir la cámara en vivo ('+e.name+'). Tocá Escanear otra vez para sacar una foto.';return}
-  v.srcObject=stream;await v.play();
+  catch(e){starting=false;noLive=true;$('msg').textContent='No pude abrir la cámara en vivo ('+e.name+'). Tocá Escanear otra vez para sacar una foto.';return}
+  v.srcObject=stream;await v.play().catch(()=>{});starting=false;
+  if(!$('scan').classList.contains('on')||document.hidden)return stopCam();
   $('cam').style.display='block';document.body.classList.add('cam');
   scan(stream);
 }
@@ -214,10 +220,11 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'){e.preventDefault();$('ok').click()}
   if(e.key==='Escape')$('no').click();
 });
-new MutationObserver(()=>{const f=!!$('result').innerHTML;document.body.classList.toggle('found',f);if(!f&&stream)$('video').play()}).observe($('result'),{childList:true});
+new MutationObserver(()=>{if(!$('result').innerHTML&&stream)$('video').play()}).observe($('result'),{childList:true});
 document.querySelector('nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;
   if(t==='scan')startScan();else stopCam();
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b===e.target))};
-$('msg').textContent='Tocá Escanear para empezar.';render();fill();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCam();else if($('scan').classList.contains('on'))startScan(true)});
+render();fill();$('msg').textContent='Abriendo la cámara…';startScan(true);
 </script></body></html>
