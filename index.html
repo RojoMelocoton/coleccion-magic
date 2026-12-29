@@ -17,6 +17,16 @@ nav button[aria-pressed=true]{background:var(--acc);color:#fff}
 #guide{position:absolute;top:4%;height:92%;left:50%;transform:translateX(-50%);border:3px solid var(--acc);border-radius:12px}
 #guide i{position:absolute;left:6%;width:74%;top:4%;height:8%;border:2px dashed #ffd23f}
 section{display:none}section.on{display:block}
+#cam{width:auto;aspect-ratio:63/88;height:calc(100vh - 250px);height:calc(100dvh - 250px);min-height:220px;max-width:100%;margin:4px auto;overflow:hidden}
+#cam video{height:100%;object-fit:cover}
+#guide{width:92%;box-sizing:border-box}
+body{padding:8px}h1{margin:0 0 4px;font-size:1.2rem}p{margin:4px 0}
+input,select,button{padding:8px}.row{margin:4px 0}.w{margin:2px 0}
+nav.row{flex-wrap:nowrap}nav.row>*{min-width:0;padding:8px 2px;font-size:.9rem}
+#scan .row>*{min-width:0}
+body.cam h1,body.cam #manual{display:none}
+body.found #cam{display:none!important}
+#pv .it{justify-content:center}#pv .it img{width:auto;height:30vh;height:30dvh}#pv .it div{flex:0 1 40%}
 </style></head><body>
 <h1>Mi colección Magic</h1>
 <nav class="row"><button data-t="scan" aria-pressed="true">Escanear</button><button data-t="col">Colección</button><button data-t="decks">Mazos</button><button data-t="file">Archivo</button></nav>
@@ -26,7 +36,7 @@ section{display:none}section.on{display:block}
 <div class="row"><select id="lang"><option value="en">Inglés</option><option value="es">Español</option></select><label><input type="checkbox" id="foil"> Es foil</label></div>
 <div id="cam"><video id="video" playsinline muted></video><div id="guide"><i></i></div></div>
 <input type="file" id="photo" accept="image/*" capture="environment" hidden>
-<div class="row"><input id="name" placeholder="O escribí el nombre"><button id="find">Buscar carta</button></div>
+<div class="row" id="manual"><input id="name" placeholder="O escribí el nombre"><button id="find">Buscar carta</button></div>
 <p id="msg" role="status">La app no se está ejecutando. Abrí este archivo con Chrome, no con la vista previa.</p>
 <div id="result"></div>
 </section>
@@ -161,7 +171,7 @@ $('imp').onchange=async e=>{
   cards=nc;decks=nd;save();render();fill();
 };
 let stream=null,pending=false,worker=null,last='';
-function stopCam(){stream&&stream.getTracks().forEach(t=>t.stop());stream=null;pending=false;last='';$('cam').style.display='none';}
+function stopCam(){stream&&stream.getTracks().forEach(t=>t.stop());stream=null;pending=false;last='';$('cam').style.display='none';document.body.classList.remove('cam');}
 let noLive=false;
 async function startScan(){
   if(stream){stopCam();$('msg').textContent='Cámara apagada. Tocá Escanear para seguir.';return}
@@ -170,8 +180,7 @@ async function startScan(){
   try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920},height:{ideal:1080},facingMode:'environment'}})}
   catch(e){noLive=true;$('msg').textContent='No pude abrir la cámara en vivo ('+e.name+'). Tocá Escanear otra vez para sacar una foto.';return}
   v.srcObject=stream;await v.play();
-  $('cam').style.display='block';
-  $('guide').style.width=(92*v.videoHeight/v.videoWidth*63/88)+'%';
+  $('cam').style.display='block';document.body.classList.add('cam');
   scan(stream);
 }
 async function scan(mine){
@@ -186,7 +195,7 @@ async function scan(mine){
     await new Promise(r=>setTimeout(r,500));
     if(pending||stream!==mine)continue;
     if($('lang').value!==lang)return scan(mine);
-    const h=v.videoHeight*.92,w=h*63/88,x=(v.videoWidth-w)/2,y=v.videoHeight*.04;
+    const w=.92*Math.min(v.videoWidth,v.videoHeight*63/88),h=w*88/63,x=(v.videoWidth-w)/2,y=(v.videoHeight-h)/2;
     cv.width=1000;cv.height=Math.round(1000*h*.08/(w*.74));
     const g=cv.getContext('2d');g.filter='grayscale(1) contrast(1.6)';
     g.drawImage(v,x+w*.06,y+h*.04,w*.74,h*.08,0,0,cv.width,cv.height);
@@ -205,6 +214,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'){e.preventDefault();$('ok').click()}
   if(e.key==='Escape')$('no').click();
 });
+new MutationObserver(()=>{const f=!!$('result').innerHTML;document.body.classList.toggle('found',f);if(!f&&stream)$('video').play()}).observe($('result'),{childList:true});
 document.querySelector('nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;
   if(t==='scan')startScan();else stopCam();
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));
