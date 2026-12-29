@@ -28,7 +28,12 @@ nav button[aria-pressed=true]{color:var(--acc);font-weight:600}
 header{flex:none}section{display:none}section.on{display:block;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 2px 8px}
 #col.on{display:flex;flex-direction:column}
 [hidden]{display:none!important}
-#col #flands{flex:0 0 auto;min-height:36px;padding:4px 8px;font-size:.85rem}#bqty{flex:0 0 64px}#badd{flex:0 0 auto}#prlist{max-height:40vh;overflow-y:auto}#prlist .it{align-items:center;margin:4px 0}#prlist button{flex:none}
+#col #flands{flex:0 0 auto;min-height:36px;padding:4px 8px;font-size:.85rem}#bqty{flex:0 0 64px}#badd{flex:0 0 auto}#prepanel{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column;padding:8px 12px calc(8px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+#prepanel>.row b{flex:1}#prclose{flex:0 0 42px}#prlist{flex:1;min-height:0;overflow-y:auto}#prdetail{flex:1;min-height:0;display:flex;flex-direction:column}
+#prview{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));grid-auto-rows:max-content;align-content:start;gap:8px}
+#prview img{width:100%;aspect-ratio:63/88;border-radius:5%/3.6%;background:var(--card);cursor:zoom-in;display:block}
+#manual #pre,#manual #find{padding:8px 10px}
+#prlist .it{align-items:center;margin:4px 0}#prlist button{flex:none}
 #col .foil{min-height:36px;padding:0 8px;font-size:.85rem}#col #fmz{flex:0 0 auto}#col header{margin:0}
 #col input,#col select,#col #fmz{min-height:36px;padding:4px 8px;font-size:.85rem}
 #col .row{margin:3px 0;flex:none}#col .w{margin:0 0 3px;flex:none}#fm{max-width:78px}
@@ -61,6 +66,7 @@ body.cam #result:not(:empty){position:fixed;z-index:4;left:8px;right:8px;bottom:
 #zoomrow{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;max-height:100%}
 .zc{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;padding:0 12px;overflow-y:auto}
 .zc img{flex:none;height:min(62vh,calc((100vw - 24px)*88/63));aspect-ratio:63/88;border-radius:4.5%/3.3%}
+.zc .zl{flex:none;margin:4px 0;min-height:36px;width:min(100%,300px)}
 .zc .q{display:flex;gap:6px;width:min(100%,300px)}.zc .q select{flex:1;min-width:0}.zc .to{width:min(100%,300px);margin-top:6px;flex:none}
 #openq{min-width:0}#scan .row{position:relative}#openlist{position:absolute;top:100%;left:0;right:0;z-index:6;max-height:45vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #0005}
 #openlist button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0}#openlist small{color:var(--dim)}#openlist p{padding:0 12px}
@@ -84,11 +90,11 @@ body.cam #result:not(:empty){position:fixed;z-index:4;left:8px;right:8px;bottom:
 <div id="stage"><div id="cam"><video id="video" playsinline muted></video><div id="guide"><i></i></div></div>
 <div id="result"></div></div>
 <p id="msg" role="status">La app no se está ejecutando. Abrí este archivo con Chrome, no con la vista previa.</p>
-<div class="row" id="manual"><input id="name" placeholder="O escribí el nombre"><button id="find">Buscar</button></div>
+<div class="row" id="manual"><input id="name" placeholder="O escribí el nombre"><button id="find">Buscar</button><button id="pre">Pre-con</button></div>
 </section>
 
 <section id="col">
-<div class="row"><input id="fq" placeholder="Nombre o tipo" aria-label="Buscar por nombre, tipo o legendaria"><select id="fsort" aria-label="Ordenar"><option value="name">A-Z</option><option value="mvup">Maná ↑</option><option value="mvdown">Maná ↓</option><option value="color">Color</option><option value="type">Tipo</option><option value="box">Contenedor</option></select></div>
+<div class="row"><input id="fq" placeholder="Nombre o tipo" aria-label="Buscar por nombre, tipo o legendaria"><select id="fsort" aria-label="Ordenar"><option value="name">A-Z</option><option value="mvup">Maná ↑</option><option value="mvdown">Maná ↓</option><option value="color">Color</option><option value="type">Tipo</option><option value="box">Contenedor</option><option value="pdown">Precio ↓</option><option value="pup">Precio ↑</option></select></div>
 <div id="pips" role="group" aria-label="Color"><button data-c="W" aria-pressed="false" aria-label="Blanco" title="Blanco"><img src="https://svgs.scryfall.io/card-symbols/W.svg" alt="B"></button><button data-c="U" aria-pressed="false" aria-label="Azul" title="Azul"><img src="https://svgs.scryfall.io/card-symbols/U.svg" alt="U"></button><button data-c="B" aria-pressed="false" aria-label="Negro" title="Negro"><img src="https://svgs.scryfall.io/card-symbols/B.svg" alt="N"></button><button data-c="R" aria-pressed="false" aria-label="Rojo" title="Rojo"><img src="https://svgs.scryfall.io/card-symbols/R.svg" alt="R"></button><button data-c="G" aria-pressed="false" aria-label="Verde" title="Verde"><img src="https://svgs.scryfall.io/card-symbols/G.svg" alt="V"></button><button data-c="none" aria-pressed="false" aria-label="Incoloro" title="Incoloro"><img src="https://svgs.scryfall.io/card-symbols/C.svg" alt="I"></button></div>
 <div class="row"><input id="fm" type="number" min="0" placeholder="Maná" aria-label="Coste de maná"><select id="ft" aria-label="Tipo"><option value="">Tipo: todos</option><option value="Creature">Criatura</option><option value="Instant">Instantáneo</option><option value="Sorcery">Conjuro</option><option value="Enchantment">Encantamiento</option><option value="Artifact">Artefacto</option><option value="Planeswalker">Planeswalker</option><option value="Land">Tierra</option></select><select id="fb" aria-label="Contenedor"></select></div>
 <div class="row"><p id="count"></p><button id="fmz" aria-pressed="false">Ver cartas en mazos</button><button id="flands" aria-pressed="false">Tierras full art</button></div>
@@ -97,8 +103,6 @@ body.cam #result:not(:empty){position:fixed;z-index:4;left:8px;right:8px;bottom:
 
 <section id="decks">
 <div class="row"><input id="dn" placeholder="Nombre del mazo"><button id="dadd" class="pri">Crear mazo</button></div>
-<button id="pre" class="w" aria-expanded="false">Agregar un pre-con</button>
-<div id="prepanel" hidden><div class="row"><input id="prq" placeholder="Nombre del pre-con o colección" aria-label="Buscar pre-con"><select id="prlang" aria-label="Idioma del pre-con"><option value="en">Inglés</option><option value="es">Español</option></select></div><p id="prmsg" role="status"></p><div id="prlist"></div></div>
 <select id="dsel" class="w"></select>
 <div id="dadder"><div class="row"><input id="dq" placeholder="Escribí para buscar una carta" aria-label="Buscar carta para el mazo"><select id="dbox" aria-label="Filtrar por contenedor"></select></div>
 <div id="dpick"></div>
@@ -121,6 +125,11 @@ body.cam #result:not(:empty){position:fixed;z-index:4;left:8px;right:8px;bottom:
 </section>
 
 <div id="zoom" hidden role="dialog" aria-label="Carta ampliada"><button id="zclose" aria-label="Cerrar">✕</button><p id="zcount"></p><div id="zoomrow"></div></div>
+<div id="prepanel" hidden role="dialog" aria-label="Agregar un pre-con">
+<div class="row"><b>Agregar un pre-con</b><button id="prclose" aria-label="Cerrar">✕</button></div>
+<div id="prsearch"><div class="row"><input id="prq" placeholder="Nombre del pre-con o colección" aria-label="Buscar pre-con"><select id="prlang" aria-label="Idioma del pre-con"><option value="en">Inglés</option><option value="es">Español</option></select></div></div>
+<p id="prmsg" role="status"></p><div id="prlist"></div>
+<div id="prdetail" hidden><p id="prtitle"></p><div id="prview"></div><div class="row"><button id="prback">Volver</button><button id="pradd" class="pri">Agregar este mazo</button></div></div></div>
 <div id="sheet" hidden><div role="dialog" aria-label="Agregar a un mazo"><p><b id="sname"></b></p><div id="sdecks"></div><div class="row"><input id="snew" placeholder="Mazo nuevo" aria-label="Nombre del mazo nuevo"><button id="sadd" class="pri">Crear y agregar</button></div><button id="sclose" class="w">Cancelar</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -230,6 +239,9 @@ const controls=(c,i,boxes)=>`<div class="q"><button data-a="less" data-i="${i}" 
 const TYPES=['Creature','Planeswalker','Instant','Sorcery','Enchantment','Artifact','Land'];
 function compare(a,b){
   const m=$('fsort').value,d=c=>info[key(c)]||{type:'',colors:[],mv:0},x=d(a),y=d(b);
+  if(m==='pdown'||m==='pup'){const p=price(a),q=price(b);
+    // las cartas sin precio van siempre al final
+    return (p===null)-(q===null)||(p===null?0:m==='pdown'?q-p:p-q)||a.name.localeCompare(b.name)}
   const col=v=>v.colors.length>1?5:v.colors.length?'WUBRG'.indexOf(v.colors[0]):6;
   const typ=v=>{const n=TYPES.findIndex(t=>v.type.includes(t));return n<0?9:n};
   const r=m==='mvup'?x.mv-y.mv:m==='mvdown'?y.mv-x.mv:m==='color'?col(x)-col(y):m==='type'?typ(x)-typ(y):m==='box'?a.box.localeCompare(b.box):0;
@@ -241,17 +253,42 @@ let zName='',zFrom='';
 function renderZoom(){
   const boxes=[...new Set(cards.map(c=>c.box))].sort(),inDeck=(n,d)=>d.filter(c=>c.name===zName).map(c=>({c,note:'En el mazo '+n}));
   const mine=cards.map((c,i)=>({c,i})).filter(x=>x.c.name===zName);
-  const list=zFrom==='dlist'?inDeck($('dsel').value,decks[$('dsel').value]||[]):zFrom==='dpick'?mine.map(x=>({c:x.c,note:x.c.box})):
+  const pre=zFrom==='prview'&&preview?preview.list.map(c=>{const sc=preview.data[key(c)];return{c:{name:sc?.name||c.name,set:c.set,num:c.num,lang:$('prlang').value,foil:c.foil,qty:c.qty,art:sc?art(sc):'Normal'},note:'En el pre-con'}}).filter(x=>x.c.name===zName):null;
+  const list=pre?pre:zFrom==='dlist'?inDeck($('dsel').value,decks[$('dsel').value]||[]):zFrom==='dpick'?mine.map(x=>({c:x.c,note:x.c.box})):
     [...mine,...Object.entries(decks).flatMap(([n,d])=>inDeck(n,d.filter(c=>c.box)))];
   if(!list.length)return closeZoom();
   const top=$('zoomrow').scrollLeft;
   $('zcount').textContent=list.length>1?`${list.length} versiones. Deslizá para verlas.`:'';
-  $('zoomrow').innerHTML=list.map(({c,i,note})=>`<div class="zc">${img(c).replace('version=small','version=large').replace('loading="lazy" ','')}
-    <p><b>${esc(c.name)}</b><br>${c.set.toUpperCase()} #${esc(c.num)}, ${c.lang.toUpperCase()}, ${esc(c.art||'Normal')}${c.foil==='si'?', foil':''}<br>×${c.qty}${note?', '+esc(note):''}<br><b>${priceTag(c)}</b></p>
+  $('zoomrow').innerHTML=list.map(({c,i,note})=>`<div class="zc" data-k="${esc(key(c))}">${img(c).replace('version=small','version=large').replace('loading="lazy" ','')}
+    <p><b>${esc(c.name)}</b><br>${c.set.toUpperCase()} #${esc(c.num)}, ${c.lang.toUpperCase()}, ${esc(c.art||'Normal')}${c.foil==='si'?', foil':''}<br>×${c.qty}${note?', '+esc(note):''}<br><b>${priceTag(c)}</b></p><select class="zl" aria-label="Ver la carta en otro idioma" hidden></select>
     ${i!==undefined&&zFrom==='list'?controls(c,i,boxes):''}</div>`).join('');
   $('zoomrow').scrollLeft=top;
+  fillLangs();
 }
-function closeZoom(){$('zoom').hidden=true}
+const LANGS={en:'Inglés',es:'Español',fr:'Francés',de:'Alemán',it:'Italiano',pt:'Portugués',ja:'Japonés',ko:'Coreano',ru:'Ruso',zhs:'Chino simplificado',zht:'Chino tradicional',ph:'Pirexiano'};
+const langCache={},viewLang={};
+function langImages(k){
+  return langCache[k]||(langCache[k]=(async()=>{const [set,num]=k.split('/');
+    const r=await api('/cards/search?include_multilingual=true&unique=prints&q='+encodeURIComponent(`e:${set} cn:"${num}" lang:any`));
+    return r.data.filter(c=>c.image_status!=='missing'&&c.image_status!=='placeholder').map(c=>({lang:c.lang,url:(c.image_uris||c.card_faces?.[0]?.image_uris)?.large})).filter(x=>x.url)})()
+    .catch(e=>{delete langCache[k];return[]}));
+}
+// cambia solo la imagen: el idioma registrado y el txt no se tocan
+async function fillLangs(){
+  for(const box of $('zoomrow').querySelectorAll('.zc')){
+    const k=box.dataset.k,sel=box.querySelector('.zl');
+    const list=await langImages(k);
+    if(!box.isConnected||!list.length)continue;
+    sel.innerHTML='<option value="">Ver en otro idioma…</option>'+list.map(x=>`<option value="${x.lang}">Ver en ${LANGS[x.lang]||x.lang.toUpperCase()}</option>`).join('');
+    sel.hidden=list.length<2;
+    if(viewLang[k]&&list.some(x=>x.lang===viewLang[k])){sel.value=viewLang[k];showLang(sel)}
+  }
+}
+async function showLang(sel){
+  const box=sel.closest('.zc'),k=box.dataset.k,im=box.querySelector('img'),x=(await langImages(k)).find(x=>x.lang===sel.value);
+  viewLang[k]=sel.value;im.dataset.own=im.dataset.own||im.src;im.onerror=null;im.src=x?x.url:im.dataset.own;
+}
+function closeZoom(){for(const k in viewLang)delete viewLang[k];$('zoom').hidden=true}
 
 function render(){
   const boxes=[...new Set(cards.map(c=>c.box))].sort(),sel=$('fb').value;
@@ -269,7 +306,8 @@ function render(){
   if(showLands&&!out.length&&!deckOut.length)$('count').textContent='No hay tierras full art para mostrar.';
   const groups=new Map();
   out.forEach(x=>{const n=x[0].name;groups.has(n)?groups.get(n).push(x):groups.set(n,[x])});
-  const sorted=[...groups.values()].sort((a,b)=>compare(a[0][0],b[0][0]));
+  const sorted=[...groups.values()].map(g=>g.sort((a,b)=>compare(a[0],b[0]))).sort((a,b)=>compare(a[0][0],b[0][0]));
+  deckOut.sort((a,b)=>compare(a[0],b[0]));
   $('list').innerHTML=sorted.map(g=>{const [c,i]=g[0],qty=g.reduce((t,[x])=>t+x.qty,0);
     const head=`<div class="tile">${img(c)}<span class="n">×${qty}</span><b>${esc(c.name)}</b>`;
     if(g.length>1)return head+`<small class="pr">${euro(worth(g.map(x=>x[0])))} en total</small><small>${g.length} versiones. Tocá la carta.</small></div>`;
@@ -350,36 +388,48 @@ function renderPre(){
   if(!preList)return;
   const words=norm($('prq').value).split(/\s+/).filter(Boolean);
   found=preList.filter(d=>{const t=norm(`${d.name} ${d.set} ${d.type} ${d.date}`);return words.every(w=>t.includes(w))}).slice(0,30);
-  $('prlist').innerHTML=found.map((d,i)=>`<div class="it"><div><b>${esc(d.name)}</b><br><small>${esc(d.set.toUpperCase())}, ${esc(d.date.slice(0,4))}, ${esc(d.type)}</small></div><button data-i="${i}">Crear mazo</button></div>`).join('')||'<p>No encontré ningún pre-con con ese nombre.</p>';
+  $('prlist').innerHTML=found.map((d,i)=>`<div class="it"><div><b>${esc(d.name)}</b><br><small>${esc(d.set.toUpperCase())}, ${esc(d.date.slice(0,4))}, ${esc(d.type)}</small></div><button data-i="${i}">Ver</button></div>`).join('')||'<p>No encontré ningún pre-con con ese nombre.</p>';
 }
-$('pre').onclick=async()=>{const hide=!$('prepanel').hidden;$('prepanel').hidden=hide;$('pre').setAttribute('aria-expanded',!hide);
-  if(hide||preList)return;
+const showList=()=>{$('prdetail').hidden=true;$('prsearch').hidden=$('prlist').hidden=false;preview=null;$('prmsg').textContent=''};
+function closePre(){$('prepanel').hidden=true;if($('scan').classList.contains('on'))startScan(true)}
+$('pre').onclick=async()=>{stopCam();$('prepanel').hidden=false;showList();
+  if(preList)return;
   $('prmsg').textContent='Cargando la lista de pre-con…';
   try{preList=(await loadPrecons()).sort((a,b)=>b.date.localeCompare(a.date));$('prmsg').textContent='';renderPre()}
-  catch(e){$('prmsg').textContent='No pude cargar la lista. Revisá la conexión y volvé a tocar el botón.'}};
+  catch(e){$('prmsg').textContent='No pude cargar la lista. Revisá la conexión, cerrá y volvé a entrar.'}};
+$('prclose').onclick=closePre;
+$('prback').onclick=showList;
 $('prq').oninput=renderPre;
-let adding=false;
-async function addPrecon(d){
+let preview=null,adding=false;
+async function showPrecon(d){
   if(adding)return;adding=true;$('prmsg').textContent='Cargando '+d.name+'…';
   try{
     const list=await d.cards(),data={};
     const ids=[...new Map(list.map(c=>[key(c),{set:c.set,collector_number:c.num}])).values()];
     for(let i=0;i<ids.length;i+=75){const r=await api('/cards/collection',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifiers:ids.slice(i,i+75)})});
-      r.data.forEach(c=>{const k=c.set+'/'+c.collector_number;info[k]=slim(c);data[k]=c})}
-    const total=list.reduce((a,c)=>a+c.qty,0);
-    if(!confirm(`Se va a crear el mazo “${d.name}” con ${total} cartas. ¿Seguir?`)){$('prmsg').textContent='';return}
-    let name=clean(d.name),n=2;while(decks[name])name=clean(d.name)+' ('+n+++')';
-    const lang=$('prlang').value,deck=decks[name]=[];
-    list.forEach(c=>{const sc=data[key(c)],e={name:clean(sc?sc.name:c.name),set:c.set,num:c.num,lang,foil:c.foil,qty:c.qty,art:sc?art(sc):'Normal'};
-      // las básicas normales nunca pasan a la colección; el resto puede volver a un contenedor al desarmar
-      if(isBasic(e)&&!isFull(e)){e.box='';e.basic=true}else e.box=name;
-      const old=deck.find(x=>uid(x)===uid(e)&&x.box===e.box);old?old.qty+=e.qty:deck.push(e)});
-    save();render();$('dsel').value=name;renderDecks();
-    $('prepanel').hidden=true;$('pre').setAttribute('aria-expanded',false);$('prmsg').textContent='';
+      r.data.forEach(c=>data[c.set+'/'+c.collector_number]=c)}
+    preview={d,list,data};
+    const total=list.reduce((a,c)=>a+c.qty,0),value=list.reduce((a,c)=>{const p=data[key(c)]?.prices;return a+c.qty*(+(c.foil==='si'?p?.eur_foil:p?.eur)||0)},0);
+    $('prtitle').innerHTML=`<b>${esc(d.name)}</b><br>${total} cartas${value?' · '+euro(value)+' aprox.':''}`;
+    const lang=$('prlang').value;
+    $('prview').innerHTML=list.map(c=>`<div class="tile">${img({name:data[key(c)]?.name||c.name,set:c.set,num:c.num,lang})}<span class="n">×${c.qty}</span></div>`).join('');
+    $('prsearch').hidden=$('prlist').hidden=true;$('prdetail').hidden=false;$('prview').scrollTop=0;$('prmsg').textContent='';
   }catch(e){$('prmsg').textContent='No pude cargar ese pre-con. Revisá la conexión.'}
   finally{adding=false}
 }
-$('prlist').onclick=e=>{const i=e.target.dataset.i;if(i!==undefined)addPrecon(found[i])};
+$('pradd').onclick=()=>{
+  if(!preview)return;const {d,list,data}=preview,lang=$('prlang').value;
+  let name=clean(d.name),n=2;while(decks[name])name=clean(d.name)+' ('+n+++')';
+  const deck=decks[name]=[];
+  list.forEach(c=>{const sc=data[key(c)],e={name:clean(sc?sc.name:c.name),set:c.set,num:c.num,lang,foil:c.foil,qty:c.qty,art:sc?art(sc):'Normal'};
+    if(sc)info[key(e)]=slim(sc);
+    // las básicas normales nunca pasan a la colección; el resto puede volver a un contenedor al desarmar
+    if(isBasic(e)&&!isFull(e)){e.box='';e.basic=true}else e.box=name;
+    const old=deck.find(x=>uid(x)===uid(e)&&x.box===e.box);old?old.qty+=e.qty:deck.push(e)});
+  preview=null;save();render();$('dsel').value=name;renderDecks();closePre();
+  $('msg').textContent=`Mazo “${name}” creado. Lo tenés en Mazos.`;
+};
+$('prlist').onclick=e=>{const i=e.target.dataset.i;if(i!==undefined)showPrecon(found[i])};
 let picked;
 const closeSheet=()=>$('sheet').hidden=true;
 function openSheet(c){picked=c;$('sname').textContent='Agregar '+c.name+' a…';$('snew').value='';
@@ -569,17 +619,17 @@ function connect(pick){
 }
 $('gbtn').onclick=()=>mode==='drive'?connect(false):document.querySelector('nav [data-t=file]').click();
 $('fmode').onchange=e=>setMode(e.target.value);
-document.addEventListener('click',e=>{const t=e.target,w=t.tagName==='IMG'&&t.closest('#list,#dlist,#dpick');
+document.addEventListener('click',e=>{const t=e.target,w=t.tagName==='IMG'&&t.closest('#list,#dlist,#dpick,#prview');
   if(!w)return;zName=t.alt;zFrom=w.id;$('zoom').hidden=false;$('zoomrow').innerHTML='';renderZoom();
   const v=[...$('zoomrow').querySelectorAll('.zc')].find(x=>x.querySelector('img').src.split('?')[0]===t.src.split('?')[0]);if(v)$('zoomrow').scrollLeft=v.offsetLeft-$('zoomrow').offsetLeft});
 $('zclose').onclick=closeZoom;
 $('zoom').onclick=e=>{if(e.target.closest('[data-a]'))return cardAction(e);if(!e.target.closest('select,button,p'))closeZoom()};
-$('zoom').onchange=moveCard;
+$('zoom').onchange=e=>e.target.classList.contains('zl')?showLang(e.target):moveCard(e);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeZoom()});
 $('gfolder').onclick=()=>connect(true);
 $('fmode').value=mode;
 if(mode==='local')localStatus();
 else if(folder){token?addEventListener('load',sync):status('Reconectar Drive',`Carpeta “${folder.name}”. Tocá Reconectar para sincronizar.`)}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCam();else if($('scan').classList.contains('on'))startScan(true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCam();else if($('scan').classList.contains('on')&&$('prepanel').hidden)startScan(true)});
 render();fill();$('msg').textContent='Abriendo la cámara…';startScan(true);
 </script></body></html>
