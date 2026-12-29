@@ -50,7 +50,7 @@ body.cam #result:not(:empty){position:fixed;z-index:4;left:8px;right:8px;bottom:
 #pips img{width:100%;height:100%;display:block;border-radius:50%;pointer-events:none}
 #pips [aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px var(--acc),0 0 0 5px var(--gold)}
 #flands[aria-pressed=true],#fmz[aria-pressed=true]{border-color:var(--gold);color:var(--gold);font-weight:600}
-.tile .d{color:var(--gold)}
+.tile .d{color:var(--gold)}.tile .pr{color:var(--ink);font-weight:700}
 #count{font:400 1rem Marcellus,Georgia,serif;color:var(--gold);margin:0}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-rows:max-content;align-content:start;gap:12px;flex:1;min-height:0;overflow-y:auto;padding:4px 1px}
 @media(max-height:520px){#col.on{display:block}#list{overflow:visible}}
@@ -117,7 +117,7 @@ body.cam #result:not(:empty){position:fixed;z-index:4;left:8px;right:8px;bottom:
 <button id="gfolder" class="w">Elegir carpeta de Drive</button>
 <button id="exp" class="pri w">Descargar txt</button>
 <label>Cargar un txt (reemplaza lo actual)<input type="file" id="imp" class="w" accept=".txt"></label>
-<p><small>Esta es una aplicación no oficial, hecha por un fan. No está aprobada ni respaldada por Wizards of the Coast. Parte del material que muestra (cartas y símbolos) es propiedad de Wizards of the Coast. ©Wizards of the Coast LLC. Datos e imágenes de Scryfall.</small></p>
+<p><small>Esta es una aplicación no oficial, hecha por un fan. No está aprobada ni respaldada por Wizards of the Coast. Parte del material que muestra (cartas y símbolos) es propiedad de Wizards of the Coast. ©Wizards of the Coast LLC. Datos e imágenes de Scryfall. Los precios son orientativos (Cardmarket, vía Scryfall), según la edición y si es foil; no tienen en cuenta el estado ni el idioma.</small></p>
 </section>
 
 <div id="zoom" hidden role="dialog" aria-label="Carta ampliada"><button id="zclose" aria-label="Cerrar">✕</button><p id="zcount"></p><div id="zoomrow"></div></div>
@@ -206,6 +206,25 @@ $('openlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;openSe
 }catch(e){}})();
 const BASIC=/^(Snow-Covered )?(Plains|Island|Swamp|Mountain|Forest|Wastes)$/;
 const isBasic=c=>BASIC.test(c.name),isFull=c=>/Arte completo|Sin bordes/.test(c.art||'');
+// precios en euros (Cardmarket, vía Scryfall): se cachean aparte, no van al txt, y se renuevan cada 24 h
+let prices=load('mtg_price',{}),pricing=false,priceFail=0;
+const price=c=>{const p=prices[key(c)];const v=p&&(c.foil==='si'?p.foil:p.eur);return v?+v:null};
+const euro=n=>n.toLocaleString('es-ES',{style:'currency',currency:'EUR'});
+const worth=l=>l.reduce((t,c)=>t+(price(c)||0)*c.qty,0);
+const priceTag=c=>price(c)===null?'sin precio':euro(price(c))+(c.qty>1?' c/u':'');
+async function loadPrices(){
+  if(pricing||Date.now()-priceFail<60000)return;
+  const need=[...new Map([...cards,...Object.values(decks).flat()].filter(c=>!prices[key(c)]||Date.now()-prices[key(c)].t>864e5).map(c=>[key(c),{set:c.set,collector_number:c.num}])).values()];
+  if(!need.length)return;
+  pricing=true;
+  try{for(let i=0;i<need.length;i+=75){const part=need.slice(i,i+75),r=await api('/cards/collection',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifiers:part})});
+      // se marca también lo que no se encontró, para no volver a pedirlo en bucle
+      part.forEach(x=>prices[x.set+'/'+x.collector_number]={t:Date.now()});
+      r.data.forEach(c=>prices[c.set+'/'+c.collector_number]={eur:c.prices?.eur,foil:c.prices?.eur_foil,t:Date.now()})}
+    try{localStorage.setItem('mtg_price',JSON.stringify(prices))}catch(e){}
+    pricing=false;render();
+  }catch(e){priceFail=Date.now();pricing=false}
+}
 const colors=new Set();let showDecks=false,showLands=false;
 const controls=(c,i,boxes)=>`<div class="q"><button data-a="less" data-i="${i}" aria-label="Quitar una">−</button><select data-i="${i}" aria-label="Contenedor">${boxes.map(x=>`<option ${x===c.box?'selected':''}>${esc(x)}</option>`).join('')}<option value="__new">Otro…</option></select><button data-a="more" data-i="${i}" aria-label="Sumar una">+</button></div><button class="to" data-a="deck" data-i="${i}">Agregar a mazo</button>`;
 const TYPES=['Creature','Planeswalker','Instant','Sorcery','Enchantment','Artifact','Land'];
@@ -228,7 +247,7 @@ function renderZoom(){
   const top=$('zoomrow').scrollLeft;
   $('zcount').textContent=list.length>1?`${list.length} versiones. Deslizá para verlas.`:'';
   $('zoomrow').innerHTML=list.map(({c,i,note})=>`<div class="zc">${img(c).replace('version=small','version=large').replace('loading="lazy" ','')}
-    <p><b>${esc(c.name)}</b><br>${c.set.toUpperCase()} #${esc(c.num)}, ${c.lang.toUpperCase()}, ${esc(c.art||'Normal')}${c.foil==='si'?', foil':''}<br>×${c.qty}${note?', '+esc(note):''}</p>
+    <p><b>${esc(c.name)}</b><br>${c.set.toUpperCase()} #${esc(c.num)}, ${c.lang.toUpperCase()}, ${esc(c.art||'Normal')}${c.foil==='si'?', foil':''}<br>×${c.qty}${note?', '+esc(note):''}<br><b>${priceTag(c)}</b></p>
     ${i!==undefined&&zFrom==='list'?controls(c,i,boxes):''}</div>`).join('');
   $('zoomrow').scrollLeft=top;
 }
@@ -246,15 +265,17 @@ function render(){
   const deckOut=showDecks?Object.entries(decks).flatMap(([n,d])=>d.filter(c=>c.box&&!$('fb').value&&match(c)).map(c=>[c,n])):[];
   const inDecks=Object.values(decks).flat().filter(c=>c.box).reduce((s,c)=>s+c.qty,0);
   $('count').textContent=cards.length||inDecks?`${out.concat(deckOut).reduce((s,[c])=>s+c.qty,0)} cartas${inDecks?(showDecks?', incluidas las de mazos':`, ${inDecks} más en mazos`):''}`:'Todavía no hay cartas. Escaneá la primera.';
+  const value=worth(out.concat(deckOut).map(x=>x[0]));if(value)$('count').textContent+=` · ${euro(value)}`;
   if(showLands&&!out.length&&!deckOut.length)$('count').textContent='No hay tierras full art para mostrar.';
   const groups=new Map();
   out.forEach(x=>{const n=x[0].name;groups.has(n)?groups.get(n).push(x):groups.set(n,[x])});
   const sorted=[...groups.values()].sort((a,b)=>compare(a[0][0],b[0][0]));
   $('list').innerHTML=sorted.map(g=>{const [c,i]=g[0],qty=g.reduce((t,[x])=>t+x.qty,0);
     const head=`<div class="tile">${img(c)}<span class="n">×${qty}</span><b>${esc(c.name)}</b>`;
-    if(g.length>1)return head+`<small>${g.length} versiones. Tocá la carta.</small></div>`;
-    return head+`<small>${c.lang.toUpperCase()}, ${esc(c.art)}${c.foil==='si'?', foil':''}</small>${controls(c,i,boxes)}</div>`}).join('')+deckOut.map(([c,n])=>`<div class="tile">${img(c)}<span class="n">×${c.qty}</span><b>${esc(c.name)}</b><small>${c.lang.toUpperCase()}, ${esc(c.art||'Normal')}${c.foil==='si'?', foil':''}</small><small class="d">En el mazo ${esc(n)}</small></div>`).join('');
+    if(g.length>1)return head+`<small class="pr">${euro(worth(g.map(x=>x[0])))} en total</small><small>${g.length} versiones. Tocá la carta.</small></div>`;
+    return head+`<small class="pr">${priceTag(c)}</small><small>${c.lang.toUpperCase()}, ${esc(c.art)}${c.foil==='si'?', foil':''}</small>${controls(c,i,boxes)}</div>`}).join('')+deckOut.map(([c,n])=>`<div class="tile">${img(c)}<span class="n">×${c.qty}</span><b>${esc(c.name)}</b><small>${c.lang.toUpperCase()}, ${esc(c.art||'Normal')}${c.foil==='si'?', foil':''}</small><small class="d">En el mazo ${esc(n)}</small><small class="pr">${priceTag(c)}</small></div>`).join('');
   if(!$('zoom').hidden)renderZoom();
+  loadPrices();
   renderDecks();
 }
 function cardAction(e){const {a,i}=e.target.dataset;if(!a)return;const c=cards[i];
@@ -299,7 +320,7 @@ function renderDecks(){
   renderPick();$('dadder').hidden=!names.length;
   const d=decks[$('dsel').value]||[];
   $('ddis').hidden=!names.length;
-  $('dlist').innerHTML=names.length?`<p>${d.reduce((s,c)=>s+c.qty,0)} cartas en el mazo</p>`+d.map((c,i)=>`<div class="it">${img(c)}<div><b>${esc(c.name)}</b><br>${c.qty} en el mazo<br><button data-i="${i}">${c.box?'Devolver una a '+esc(c.box):'Quitar una'}</button></div></div>`).join(''):'<p>Todavía no hay mazos. Creá el primero.</p>';
+  $('dlist').innerHTML=names.length?`<p>${d.reduce((s,c)=>s+c.qty,0)} cartas en el mazo${worth(d)?' · '+euro(worth(d)):''}</p>`+d.map((c,i)=>`<div class="it">${img(c)}<div><b>${esc(c.name)}</b><br>${c.qty} en el mazo · ${priceTag(c)}<br><button data-i="${i}">${c.box?'Devolver una a '+esc(c.box):'Quitar una'}</button></div></div>`).join(''):'<p>Todavía no hay mazos. Creá el primero.</p>';
 }
 $('dsel').onchange=()=>{$('dpanel').hidden=true;renderDecks()};
 $('dadd').onclick=()=>{const n=clean($('dn').value);if(!n)return;decks[n]=decks[n]||[];$('dn').value='';save();renderDecks();$('dsel').value=n;renderDecks()};
