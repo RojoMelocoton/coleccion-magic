@@ -77,10 +77,9 @@ body.cam #result:not(:empty){position:fixed;z-index:4;left:8px;right:8px;bottom:
 </section>
 
 <section id="col">
-<input id="fq" class="w" placeholder="Buscar por nombre">
+<input id="fq" class="w" placeholder="Nombre, tipo o legendaria" aria-label="Buscar por nombre o tipo">
 <div id="pips" role="group" aria-label="Color"><button data-c="W" aria-pressed="false" aria-label="Blanco" title="Blanco"><img src="https://svgs.scryfall.io/card-symbols/W.svg" alt="B"></button><button data-c="U" aria-pressed="false" aria-label="Azul" title="Azul"><img src="https://svgs.scryfall.io/card-symbols/U.svg" alt="U"></button><button data-c="B" aria-pressed="false" aria-label="Negro" title="Negro"><img src="https://svgs.scryfall.io/card-symbols/B.svg" alt="N"></button><button data-c="R" aria-pressed="false" aria-label="Rojo" title="Rojo"><img src="https://svgs.scryfall.io/card-symbols/R.svg" alt="R"></button><button data-c="G" aria-pressed="false" aria-label="Verde" title="Verde"><img src="https://svgs.scryfall.io/card-symbols/G.svg" alt="V"></button><button data-c="none" aria-pressed="false" aria-label="Incoloro" title="Incoloro"><img src="https://svgs.scryfall.io/card-symbols/C.svg" alt="I"></button></div>
 <div class="row"><input id="fm" type="number" min="0" placeholder="Maná" aria-label="Coste de maná"><select id="ft" aria-label="Tipo"><option value="">Tipo: todos</option><option value="Creature">Criatura</option><option value="Instant">Instantáneo</option><option value="Sorcery">Conjuro</option><option value="Enchantment">Encantamiento</option><option value="Artifact">Artefacto</option><option value="Planeswalker">Planeswalker</option><option value="Land">Tierra</option></select><select id="fb" aria-label="Contenedor"></select></div>
-<div class="row"><input id="fs" placeholder="Tipo de criatura (inglés)"><label class="foil"><input type="checkbox" id="fl"> Legendarias</label></div>
 <div class="row"><p id="count"></p><button id="fmz" aria-pressed="false">Ver cartas en mazos</button></div>
 <div id="list"></div>
 </section>
@@ -165,9 +164,10 @@ const colors=new Set();let showDecks=false;
 function render(){
   const boxes=[...new Set(cards.map(c=>c.box))].sort(),sel=$('fb').value;
   $('fb').innerHTML='<option value="">Contenedor: todos</option>'+boxes.map(b=>`<option>${esc(b)}</option>`).join('');$('fb').value=boxes.includes(sel)?sel:'';
-  const q=$('fq').value.toLowerCase(),mv=$('fm').value,t=$('ft').value,sub=$('fs').value.toLowerCase();
+  const words=norm($('fq').value).replace(/legendari[oa]s?/g,'legendary').split(/\s+/).filter(Boolean),mv=$('fm').value,t=$('ft').value;
   const match=c=>{const d=info[key(c)]||{type:'',colors:[]};
-    return c.name.toLowerCase().includes(q)&&(!$('fb').value||c.box===$('fb').value)&&(mv===''||d.mv==mv)&&d.type.includes(t)&&(!$('fl').checked||d.type.includes('Legendary'))&&d.type.toLowerCase().includes(sub)&&(colors.has('none')?!d.colors.length:[...colors].every(x=>d.colors.includes(x)))};
+    const txt=norm(c.name+' '+d.type);
+    return words.every(w=>txt.includes(w))&&(!$('fb').value||c.box===$('fb').value)&&(mv===''||d.mv==mv)&&d.type.includes(t)&&(colors.has('none')?!d.colors.length:[...colors].every(x=>d.colors.includes(x)))};
   const out=cards.map((c,i)=>[c,i]).filter(([c])=>match(c));
   // las cartas de mazos sin contenedor son antiguas y ya figuran en la colección
   const deckOut=showDecks?Object.entries(decks).flatMap(([n,d])=>d.filter(c=>c.box&&!$('fb').value&&match(c)).map(c=>[c,n])):[];
@@ -182,7 +182,7 @@ $('list').onclick=e=>{const {a,i}=e.target.dataset;if(!a)return;const c=cards[i]
   if(a==='more')c.qty++;else if(c.qty>1)c.qty--;else if(confirm('¿Borrar '+c.name+'?'))cards.splice(i,1);save();render()};
 $('list').onchange=e=>{const c=cards[e.target.dataset.i];let v=e.target.value;
   if(v==='__new')v=clean(prompt('Nombre del contenedor')||'');if(v)c.box=v;save();render()};
-['fq','fm','ft','fs','fl','fb'].forEach(id=>$(id).oninput=render);
+['fq','fm','ft','fb'].forEach(id=>$(id).oninput=render);
 $('pips').onclick=e=>{const v=e.target.dataset.c;if(!v)return;
   if(colors.has(v))colors.delete(v);
   else{if(v==='none')colors.clear();else colors.delete('none');colors.add(v)}
