@@ -4,7 +4,7 @@
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="https://apis.google.com/js/api.js" async></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Uncial+Antiqua&display=swap">
 <style>
 :root{--bg:#f1eff6;--card:#fff;--ink:#201c31;--dim:#6b6684;--line:#d9d5e6;--acc:#5a3fb0;--gold:#9a7418;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#17142a;--card:#231f3b;--ink:#efedf8;--dim:#a39ec0;--line:#39335a;--acc:#8b6ce0;--gold:#e0bb62;color-scheme:dark}}
@@ -12,7 +12,7 @@
 body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0 auto;max-width:640px;padding:8px 12px 0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;margin-bottom:10px;position:relative}
 header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:3px;background:linear-gradient(90deg,#f3e9b5 0 20%,#3d8fd1 0 40%,#6d6478 0 60%,#d9544d 0 80%,#3f9c6b 0)}
-h1{font:400 1.35rem Marcellus,Georgia,serif;margin:0;white-space:nowrap}p{margin:6px 0}
+h1{font:400 clamp(.95rem,4.6vw,1.35rem) "Uncial Antiqua",Marcellus,Georgia,serif;color:var(--gold);margin:0;white-space:nowrap}p{margin:6px 0}
 input,select,button{font:inherit;min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);max-width:100%}
 input[type=checkbox]{min-height:0;width:18px;height:18px;accent-color:var(--acc)}
 button{cursor:pointer}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -54,6 +54,9 @@ body.cam #result:not(:empty){position:fixed;z-index:4;left:8px;right:8px;bottom:
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-rows:max-content;align-content:start;gap:12px;flex:1;min-height:0;overflow-y:auto;padding:4px 1px}
 @media(max-height:520px){#col.on{display:block}#list{overflow:visible}}
 .tile .to{width:100%;margin-top:4px}
+#list .tile img,#dlist img,#dpick img{cursor:zoom-in}
+#zoom{position:fixed;inset:0;z-index:9;background:#000d;display:flex;align-items:center;justify-content:center;padding:12px;cursor:zoom-out}
+#zoom img{width:auto;height:auto;max-width:100%;max-height:100%;aspect-ratio:63/88;border-radius:4.5%/3.3%}
 #dpick{max-height:38vh;overflow-y:auto}#dpick .it{margin:4px 0;align-items:center}#dpick img{width:36px;height:50px}#dpick button{flex:none}
 #sheet{position:fixed;inset:0;z-index:8;background:#0008;display:flex;align-items:flex-end;justify-content:center}#sheet[hidden]{display:none}
 #sheet>div{background:var(--card);border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));width:100%;max-width:640px;max-height:75vh;overflow:auto}
@@ -98,12 +101,15 @@ body.cam #result:not(:empty){position:fixed;z-index:4;left:8px;right:8px;bottom:
 </section>
 
 <section id="file">
+<label>Dónde se guarda la colección<select id="fmode" class="w"><option value="local">En este dispositivo (local)</option><option value="drive">En Google Drive</option></select></label>
 <p id="ginfo">El registro se guarda en este navegador. Conectá Drive para guardarlo en tu carpeta.</p>
 <button id="gfolder" class="w">Elegir carpeta de Drive</button>
 <button id="exp" class="pri w">Descargar txt</button>
 <label>Cargar un txt (reemplaza lo actual)<input type="file" id="imp" class="w" accept=".txt"></label>
+<p><small>Esta es una aplicación no oficial, hecha por un fan. No está aprobada ni respaldada por Wizards of the Coast. Parte del material que muestra (cartas y símbolos) es propiedad de Wizards of the Coast. ©Wizards of the Coast LLC. Datos e imágenes de Scryfall.</small></p>
 </section>
 
+<div id="zoom" hidden role="dialog" aria-label="Carta ampliada"><img alt=""></div>
 <div id="sheet" hidden><div role="dialog" aria-label="Agregar a un mazo"><p><b id="sname"></b></p><div id="sdecks"></div><div class="row"><input id="snew" placeholder="Mazo nuevo" aria-label="Nombre del mazo nuevo"><button id="sadd" class="pri">Crear y agregar</button></div><button id="sclose" class="w">Cancelar</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -327,10 +333,10 @@ const CLIENT_ID='347621627094-k0vlv1j1hgq0466p2ubp6ubecocfv0te.apps.googleuserco
 const API_KEY='AIzaSyCZ7RGWSSFUHY_GqZ9ef_nb3IpZThxYSsQ'; // clave pública, limitada a esta web y al selector de carpetas
 const APP_ID='347621627094',FNAME='coleccion-magic.txt',DRIVE='https://www.googleapis.com/drive/v3/files';
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let folder=load('mtg_folder',null),fileId=load('mtg_file',null),base=load('mtg_base',null),token=null,tc=null,timer=null,busy=false,again=false;
+let folder=load('mtg_folder',null),mode=load('mtg_mode','drive'),fileId=load('mtg_file',null),base=load('mtg_base',null),token=null,tc=null,timer=null,busy=false,again=false;
 try{const t=JSON.parse(sessionStorage.getItem('mtg_tok'));if(t&&t.exp>Date.now())token=t.v}catch(e){}
-function status(btn,info,state='warn'){$('gbtn').textContent=btn;$('gbtn').dataset.s=state;$('ginfo').textContent=info||btn;$('gfolder').textContent=folder?'Cambiar carpeta de Drive':'Elegir carpeta de Drive'}
-function later(){if(folder){clearTimeout(timer);timer=setTimeout(sync,800)}}
+function status(btn,info,state='warn'){$('gbtn').textContent=btn;$('gbtn').dataset.s=state;$('ginfo').textContent=info||btn;$('gfolder').hidden=mode!=='drive';$('gfolder').textContent=folder?'Cambiar carpeta de Drive':'Elegir carpeta de Drive'}
+function later(){if(folder&&mode==='drive'){clearTimeout(timer);timer=setTimeout(sync,800)}}
 async function g(url,opt={}){
   const r=await fetch(url,{cache:'no-store',...opt,headers:{Authorization:'Bearer '+token,...opt.headers}});
   if(r.status===401){token=null;try{sessionStorage.removeItem('mtg_tok')}catch(e){}}
@@ -361,6 +367,7 @@ async function findFile(){
   return n.id;
 }
 async function sync(){
+  if(mode!=='drive')return;
   if(!folder)return;
   if(!token){status('Reconectar Drive',"Hay que reconectar para leer y guardar en Drive.");return}
   if(busy){again=true;return}
@@ -394,6 +401,10 @@ function pickFolder(){
     }).build().setVisible(true);
   });
 }
+function localStatus(){status('Local','La colección se guarda solo en el navegador de este dispositivo, sin sincronizar. Descargá el txt para tener una copia.','')}
+function setMode(m){mode=m;put('mtg_mode',m);$('fmode').value=m;clearTimeout(timer);
+  if(m==='local')return localStatus();
+  status('Conectar Drive',folder?`Carpeta “${folder.name}”.`:'Elegí la carpeta de Drive donde guardar la colección.');connect(false)}
 function connect(pick){
   const go=()=>pick||!folder?pickFolder():sync();
   if(token)return go();
@@ -404,9 +415,18 @@ function connect(pick){
     error_callback:e=>status('Conectar con Drive','No se abrió el permiso de Google ('+e.type+'). Revisá que no se bloqueen las ventanas emergentes.')});
   tc.requestAccessToken({prompt:''});
 }
-$('gbtn').onclick=()=>connect(false);
+$('gbtn').onclick=()=>mode==='drive'?connect(false):document.querySelector('nav [data-t=file]').click();
+$('fmode').onchange=e=>setMode(e.target.value);
+document.addEventListener('click',e=>{const t=e.target;
+  if(t.tagName!=='IMG'||!t.closest('#list,#dlist,#dpick'))return;
+  const z=$('zoom').firstElementChild,small=t.currentSrc||t.src;
+  z.alt=t.alt;z.onerror=()=>{z.onerror=null;z.src=small};z.src=small.replace('version=small','version=large');$('zoom').hidden=false});
+$('zoom').onclick=()=>$('zoom').hidden=true;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom').hidden=true});
 $('gfolder').onclick=()=>connect(true);
-if(folder){token?addEventListener('load',sync):status('Reconectar Drive',`Carpeta “${folder.name}”. Tocá Reconectar para sincronizar.`)}
+$('fmode').value=mode;
+if(mode==='local')localStatus();
+else if(folder){token?addEventListener('load',sync):status('Reconectar Drive',`Carpeta “${folder.name}”. Tocá Reconectar para sincronizar.`)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCam();else if($('scan').classList.contains('on'))startScan(true)});
 render();fill();$('msg').textContent='Abriendo la cámara…';startScan(true);
 </script></body></html>
