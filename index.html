@@ -4,59 +4,78 @@
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="https://apis.google.com/js/api.js" async></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&display=swap">
 <style>
-:root{--bg:#eef0f4;--card:#fff;--ink:#1d2233;--line:#c5cad8;--acc:#4b3f8f;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#161a26;--card:#222839;--ink:#e8eaf2;--line:#404861;--acc:#8c7fd6;color-scheme:dark}}
-body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0 auto;max-width:640px;padding:12px}
-h1{font:600 1.5rem Georgia,serif}
-input,select,button{font:inherit;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);box-sizing:border-box;max-width:100%}
-button,.btn{cursor:pointer}.pri{background:var(--acc);color:#fff;border:0}
-.w{width:100%;margin:4px 0}.row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.row>*{flex:1;min-width:110px}
-nav button[aria-pressed=true]{background:var(--acc);color:#fff}
-.it{display:flex;gap:10px;background:var(--card);padding:8px;margin:6px 0;border-radius:8px}
-.it img{width:74px;height:103px;border-radius:5px}.it div{flex:1;min-width:0}.it button,.it select{padding:4px 8px}
-#cam{position:relative;display:none;margin:6px 0}#cam video{width:100%;display:block;border-radius:8px}
-#guide{position:absolute;top:4%;height:92%;left:50%;transform:translateX(-50%);border:3px solid var(--acc);border-radius:12px}
-#guide i{position:absolute;left:6%;width:74%;top:4%;height:8%;border:2px dashed #ffd23f}
+:root{--bg:#f1eff6;--card:#fff;--ink:#201c31;--dim:#6b6684;--line:#d9d5e6;--acc:#5a3fb0;--gold:#9a7418;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#17142a;--card:#231f3b;--ink:#efedf8;--dim:#a39ec0;--line:#39335a;--acc:#8b6ce0;--gold:#e0bb62;color-scheme:dark}}
+*{box-sizing:border-box}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0 auto;max-width:640px;padding:10px 12px calc(76px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;margin-bottom:10px;position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:3px;background:linear-gradient(90deg,#f3e9b5 0 20%,#3d8fd1 0 40%,#6d6478 0 60%,#d9544d 0 80%,#3f9c6b 0)}
+h1{font:400 1.35rem Marcellus,Georgia,serif;margin:0;white-space:nowrap}p{margin:6px 0}
+input,select,button{font:inherit;min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);max-width:100%}
+input[type=checkbox]{min-height:0;width:18px;height:18px;accent-color:var(--acc)}
+button{cursor:pointer}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.w{width:100%;margin:4px 0}.row{display:flex;gap:8px;margin:8px 0;align-items:center}.row>*{flex:1;min-width:0}
+#gbtn{min-height:32px;padding:2px 12px;font-size:.8rem;border-radius:99px;display:flex;align-items:center;gap:6px}
+#gbtn::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--dim)}
+#gbtn[data-s=ok]::before{background:#3f9c6b}#gbtn[data-s=warn]::before{background:#e0a33a}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:160px;border:0;background:none;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.72rem;padding:6px 0}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+nav button[aria-pressed=true]{color:var(--acc);font-weight:600}
 section{display:none}section.on{display:block}
-#cam{width:auto;aspect-ratio:63/88;height:calc(100vh - 250px);height:calc(100dvh - 250px);min-height:220px;max-width:100%;margin:4px auto;overflow:hidden}
-#cam video{height:100%;object-fit:cover}
-#guide{width:92%;box-sizing:border-box}
-body{padding:8px}h1{margin:0 0 4px;font-size:1.2rem}p{margin:4px 0}
-input,select,button{padding:8px}.row{margin:4px 0}.w{margin:2px 0}
-nav.row{flex-wrap:nowrap}nav.row>*{min-width:0;padding:8px 2px;font-size:.9rem}
-#scan .row>*{min-width:0}
-body.cam h1{display:none}
-#stage{position:relative}
-#gbtn{padding:4px;font-size:.9rem}
-body.cam #cam{height:calc(100vh - 340px);height:calc(100dvh - 340px);min-height:260px}
-body.cam #result:not(:empty){position:absolute;left:0;right:0;bottom:0;max-height:100%;overflow:auto;box-sizing:border-box;padding:8px;border-radius:10px;background:var(--bg);box-shadow:0 0 0 2px var(--acc)}
-body.cam #pv .it{margin:0 0 4px;padding:4px}body.cam #pv .it img{height:20vh;height:20dvh}
-body.cam #ok,body.cam #no{width:calc(50% - 3px);margin:2px 0}body.cam #no{margin-left:6px}
-#pv .it{justify-content:center}#pv .it img{width:auto;height:30vh;height:30dvh}#pv .it div{flex:0 1 40%}
+#box{width:100%;border-color:var(--gold)}
+.row .foil{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.foil:has(:checked){border-color:var(--gold);color:var(--gold);font-weight:600}
+#msg{font-size:.85rem;color:var(--dim);text-align:center;min-height:1.2em}
+#manual button{flex:0 0 auto}
+#cam{position:relative;display:none;aspect-ratio:63/88;height:calc(100vh - 340px);height:calc(100dvh - 340px);min-height:250px;max-width:100%;margin:6px auto;overflow:hidden;border-radius:18px;background:#000}
+#cam video{width:100%;height:100%;object-fit:cover;display:block}
+#guide{position:absolute;top:4%;height:92%;left:4%;width:92%;border:2px solid #fff9;border-radius:14px}
+#guide i{position:absolute;left:6%;width:74%;top:4%;height:8%;border:2px dashed #ffd23f;border-radius:6px}
+#result:not(:empty){background:var(--card);border:1px solid var(--gold);border-radius:18px;padding:10px;margin:8px 0;box-shadow:0 8px 30px #0006}
+body.cam #result:not(:empty){position:fixed;z-index:4;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));max-width:624px;margin:0 auto;max-height:75vh;overflow:auto}
+#result button{width:calc(50% - 4px);margin-top:6px}#result #no{margin-left:8px}
+#pv .it{justify-content:center;align-items:center;background:none;border:0;padding:0}#pv img{height:30vh;width:auto;aspect-ratio:63/88}#pv .it div{flex:0 1 45%}
+details{margin:4px 0}summary{cursor:pointer;color:var(--acc);font-weight:600;padding:6px 0}
+#pips{display:flex;justify-content:space-between;margin:8px 0}
+#pips button{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;font-weight:700;font-size:.8rem;border:2px solid transparent;color:#1b1826}
+#pips [aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--gold)}
+#count{font:400 1.05rem Marcellus,Georgia,serif;color:var(--gold)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{position:relative;min-width:0;font-size:.8rem}.tile img{width:100%;aspect-ratio:63/88;border-radius:5%/3.6%;background:var(--card);display:block}
+.tile .n{position:absolute;top:6px;right:6px;background:#17142ae6;color:#f4d88a;border-radius:99px;padding:2px 9px;font-weight:700}
+.tile b{display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile small{display:block;color:var(--dim)}
+.tile .q{display:flex;gap:4px;margin-top:4px}.tile button,.tile select{min-height:34px;padding:2px 6px;border-radius:9px}.tile button{width:36px}.tile select{flex:1;min-width:0}
+.it{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);padding:8px;margin:8px 0;border-radius:14px}
+.it img{width:64px;height:89px;border-radius:5px}.it div{flex:1;min-width:0}
 </style></head><body>
-<h1>Mi colección Magic</h1>
-<nav class="row"><button data-t="scan" aria-pressed="true">Escanear</button><button data-t="col">Colección</button><button data-t="decks">Mazos</button><button data-t="file">Archivo</button></nav>
-
-<button id="gbtn" class="w">Conectar con Drive</button>
+<header><h1>Mi colección Magic</h1><button id="gbtn">Conectar Drive</button></header>
+<nav><button data-t="scan" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>Escanear</button><button data-t="col"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Colección</button><button data-t="decks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h11v14H8zM5 17V3h11"/></svg>Mazos</button><button data-t="file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>Archivo</button></nav>
 <section id="scan" class="on">
-<label>Contenedor actual<input id="box" class="w" placeholder="Ej.: Caja azul"></label>
-<div class="row"><select id="lang"><option value="en">Inglés</option><option value="es">Español</option></select><label><input type="checkbox" id="foil"> Es foil</label></div>
+<input id="box" aria-label="Contenedor actual" placeholder="Contenedor actual (ej.: Caja azul)">
+<div class="row"><select id="lang" aria-label="Idioma"><option value="en">Inglés</option><option value="es">Español</option></select><label class="foil"><input type="checkbox" id="foil"> Foil</label></div>
 <input type="file" id="photo" accept="image/*" capture="environment" hidden>
-<div class="row" id="manual"><input id="name" placeholder="O escribí el nombre"><button id="find">Buscar carta</button></div>
-<p id="msg" role="status">La app no se está ejecutando. Abrí este archivo con Chrome, no con la vista previa.</p>
 <div id="stage"><div id="cam"><video id="video" playsinline muted></video><div id="guide"><i></i></div></div>
 <div id="result"></div></div>
+<p id="msg" role="status">La app no se está ejecutando. Abrí este archivo con Chrome, no con la vista previa.</p>
+<div class="row" id="manual"><input id="name" placeholder="O escribí el nombre"><button id="find">Buscar</button></div>
 </section>
 
 <section id="col">
 <input id="fq" class="w" placeholder="Buscar por nombre">
+<div id="pips" role="group" aria-label="Color"><button data-c="W" aria-pressed="false" aria-label="Blanco" title="Blanco" style="background:#f3e9b5">B</button><button data-c="U" aria-pressed="false" aria-label="Azul" title="Azul" style="background:#7ab8ea">U</button><button data-c="B" aria-pressed="false" aria-label="Negro" title="Negro" style="background:#a59bb0">N</button><button data-c="R" aria-pressed="false" aria-label="Rojo" title="Rojo" style="background:#f08a80">R</button><button data-c="G" aria-pressed="false" aria-label="Verde" title="Verde" style="background:#7fca9d">V</button><button data-c="multi" aria-pressed="false" aria-label="Multicolor" title="Multicolor" style="background:#e0bb62">M</button><button data-c="none" aria-pressed="false" aria-label="Incoloro" title="Incoloro" style="background:#d5d3dc">I</button></div>
+<details><summary>Más filtros</summary>
 <div class="row">
-<select id="fc"><option value="">Color: todos</option><option value="W">Blanco</option><option value="U">Azul</option><option value="B">Negro</option><option value="R">Rojo</option><option value="G">Verde</option><option value="multi">Multicolor</option><option value="none">Incoloro</option></select>
+<select id="fc" hidden><option value="">Color: todos</option><option value="W">Blanco</option><option value="U">Azul</option><option value="B">Negro</option><option value="R">Rojo</option><option value="G">Verde</option><option value="multi">Multicolor</option><option value="none">Incoloro</option></select>
 <input id="fm" type="number" min="0" placeholder="Coste de maná">
 <select id="ft"><option value="">Tipo: todos</option><option value="Creature">Criatura</option><option value="Instant">Instantáneo</option><option value="Sorcery">Conjuro</option><option value="Enchantment">Encantamiento</option><option value="Artifact">Artefacto</option><option value="Planeswalker">Planeswalker</option><option value="Land">Tierra</option></select>
 </div>
-<div class="row"><label><input type="checkbox" id="fl"> Legendarias</label><input id="fs" placeholder="Tipo de criatura (en inglés)"><select id="fb"></select></div>
+<div class="row"><select id="fb" aria-label="Contenedor"></select><label class="foil"><input type="checkbox" id="fl"> Legendarias</label></div>
+<input id="fs" class="w" placeholder="Tipo de criatura (en inglés)">
+</details>
 <p id="count"></p><div id="list"></div>
 </section>
 
@@ -82,7 +101,8 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){re
 let cards=load('mtg_cards',[]),decks=load('mtg_decks',{}),info=load('mtg_info',{}),prints=[];
 const key=c=>c.set+'/'+c.num;
 const uid=c=>[c.set,c.num,c.lang,c.foil].join('|');
-function save(){try{localStorage.setItem('mtg_cards',JSON.stringify(cards));localStorage.setItem('mtg_decks',JSON.stringify(decks));localStorage.setItem('mtg_info',JSON.stringify(info))}catch(e){alert('No se pudo guardar en el navegador. Descargá el txt antes de cerrar.')}if(typeof later==='function')later()}
+function save(){persist();if(typeof later==='function')later()}
+function persist(){try{localStorage.setItem('mtg_cards',JSON.stringify(cards));localStorage.setItem('mtg_decks',JSON.stringify(decks));localStorage.setItem('mtg_info',JSON.stringify(info))}catch(e){alert('No se pudo guardar en el navegador. Descargá el txt antes de cerrar.')}}
 const slim=c=>({mv:c.cmc,type:c.type_line||'',colors:c.colors||[...new Set((c.card_faces||[]).flatMap(f=>f.colors||[]))]});
 const art=c=>[c.border_color==='borderless'&&'Sin bordes',(c.frame_effects||[]).includes('showcase')&&'Showcase',(c.frame_effects||[]).includes('extendedart')&&'Arte extendido',c.full_art&&'Arte completo'].filter(Boolean).join(' + ')||'Normal';
 const img=c=>{const u=`https://api.scryfall.com/cards/${c.set}/${encodeURIComponent(c.num)}`;return `<img loading="lazy" alt="${esc(c.name)}" src="${u}/${c.lang}?format=image&version=small" onerror="this.onerror=null;this.src='${u}?format=image&version=small'">`};
@@ -135,9 +155,8 @@ function render(){
   const out=cards.map((c,i)=>[c,i]).filter(([c])=>{const d=info[key(c)]||{type:'',colors:[]};
     return c.name.toLowerCase().includes(q)&&(!$('fb').value||c.box===$('fb').value)&&(mv===''||d.mv==mv)&&d.type.includes(t)&&(!$('fl').checked||d.type.includes('Legendary'))&&d.type.toLowerCase().includes(sub)&&(!col||(col==='multi'?d.colors.length>1:col==='none'?!d.colors.length:d.colors.includes(col)))});
   $('count').textContent=cards.length?`${out.reduce((s,[c])=>s+c.qty,0)} cartas`:'Todavía no hay cartas. Escaneá la primera.';
-  $('list').innerHTML=out.map(([c,i])=>`<div class="it">${img(c)}<div><b>${esc(c.name)}</b><br>${c.lang.toUpperCase()}, ${esc(c.art)}${c.foil==='si'?', foil':''}<br>
-  <button data-a="less" data-i="${i}" aria-label="Quitar una">−</button> ${c.qty} <button data-a="more" data-i="${i}" aria-label="Sumar una">+</button><br>
-  <select data-i="${i}" aria-label="Contenedor">${boxes.map(b=>`<option ${b===c.box?'selected':''}>${esc(b)}</option>`).join('')}<option value="__new">Otro contenedor…</option></select></div></div>`).join('');
+  $('list').innerHTML=out.map(([c,i])=>`<div class="tile">${img(c)}<span class="n">×${c.qty}</span><b>${esc(c.name)}</b><small>${c.lang.toUpperCase()}, ${esc(c.art)}${c.foil==='si'?', foil':''}</small>
+  <div class="q"><button data-a="less" data-i="${i}" aria-label="Quitar una">−</button><select data-i="${i}" aria-label="Contenedor">${boxes.map(x=>`<option ${x===c.box?'selected':''}>${esc(x)}</option>`).join('')}<option value="__new">Otro…</option></select><button data-a="more" data-i="${i}" aria-label="Sumar una">+</button></div></div>`).join('');
   renderDecks();
 }
 $('list').onclick=e=>{const {a,i}=e.target.dataset;if(!a)return;const c=cards[i];
@@ -145,6 +164,8 @@ $('list').onclick=e=>{const {a,i}=e.target.dataset;if(!a)return;const c=cards[i]
 $('list').onchange=e=>{const c=cards[e.target.dataset.i];let v=e.target.value;
   if(v==='__new')v=clean(prompt('Nombre del contenedor')||'');if(v)c.box=v;save();render()};
 ['fq','fc','fm','ft','fs','fl','fb'].forEach(id=>$(id).oninput=render);
+$('pips').onclick=e=>{const v=e.target.dataset.c;if(!v)return;$('fc').value=$('fc').value===v?'':v;
+  $('pips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===$('fc').value));render()};
 
 function renderDecks(){
   const cur=$('dsel').value,names=Object.keys(decks);
@@ -179,7 +200,8 @@ $('exp').onclick=()=>{
 };
 async function fill(){
   const miss=[...new Map(cards.filter(c=>!info[key(c)]).map(c=>[key(c),{set:c.set,collector_number:c.num}])).values()];
-  try{for(let i=0;i<miss.length;i+=75){const r=await api('/cards/collection',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifiers:miss.slice(i,i+75)})});r.data.forEach(c=>info[c.set+'/'+c.collector_number]=slim(c))}save();render()}catch(e){}
+  if(!miss.length)return;
+  try{for(let i=0;i<miss.length;i+=75){const r=await api('/cards/collection',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifiers:miss.slice(i,i+75)})});r.data.forEach(c=>info[c.set+'/'+c.collector_number]=slim(c))}persist();render()}catch(e){}
 }
 $('imp').onchange=async e=>{
   const f=e.target.files[0];if(!f||!confirm('Esto reemplaza la colección actual. ¿Seguir?'))return;
@@ -232,17 +254,17 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape')$('no').click();
 });
 new MutationObserver(()=>{if(!$('result').innerHTML&&stream)$('video').play()}).observe($('result'),{childList:true});
-document.querySelector('nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;
   if(t==='scan')startScan();else stopCam();
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));
-  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b===e.target))};
+  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
 const CLIENT_ID='347621627094-k0vlv1j1hgq0466p2ubp6ubecocfv0te.apps.googleusercontent.com';
 const API_KEY='AIzaSyCZ7RGWSSFUHY_GqZ9ef_nb3IpZThxYSsQ'; // clave pública, limitada a esta web y al selector de carpetas
 const APP_ID='347621627094',FNAME='coleccion-magic.txt',DRIVE='https://www.googleapis.com/drive/v3/files';
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let folder=load('mtg_folder',null),fileId=load('mtg_file',null),base=load('mtg_base',null),token=null,tc=null,timer=null,busy=false,again=false;
 try{const t=JSON.parse(sessionStorage.getItem('mtg_tok'));if(t&&t.exp>Date.now())token=t.v}catch(e){}
-function status(btn,info){$('gbtn').textContent=btn;$('ginfo').textContent=info||btn;$('gfolder').textContent=folder?'Cambiar carpeta de Drive':'Elegir carpeta de Drive'}
+function status(btn,info,state='warn'){$('gbtn').textContent=btn;$('gbtn').dataset.s=state;$('ginfo').textContent=info||btn;$('gfolder').textContent=folder?'Cambiar carpeta de Drive':'Elegir carpeta de Drive'}
 function later(){if(folder){clearTimeout(timer);timer=setTimeout(sync,800)}}
 async function g(url,opt={}){
   const r=await fetch(url,{cache:'no-store',...opt,headers:{Authorization:'Bearer '+token,...opt.headers}});
@@ -273,7 +295,7 @@ async function sync(){
   if(!folder)return;
   if(!token){status('Reconectar Drive',"Hay que reconectar para leer y guardar en Drive.");return}
   if(busy){again=true;return}
-  busy=true;status('Sincronizando…');
+  busy=true;
   try{
     if(!fileId){fileId=await findFile();put('mtg_file',fileId);base=null}
     const remote=await(await g(`${DRIVE}/${fileId}?alt=media`)).text();
@@ -285,10 +307,10 @@ async function sync(){
     const text=toText(cards,decks);
     if(text!==remote)await g(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'text/plain; charset=UTF-8'},body:text});
     base=text;put('mtg_base',base);render();fill();
-    status('Guardado en Drive',`Guardado en la carpeta “${folder.name}”, archivo ${FNAME}.`);
+    status('En Drive',`Guardado en la carpeta “${folder.name}”, archivo ${FNAME}.`,'ok');
   }catch(e){
     if(e===404){fileId=null;put('mtg_file',null);again=true}
-    status(token?'Error con Drive. Tocá para reintentar':'Reconectar Drive',`No se pudo sincronizar (${e.message||e}). Los cambios siguen en este equipo.`);
+    status(token?'Reintentar Drive':'Reconectar Drive',`No se pudo sincronizar (${e.message||e}). Los cambios siguen en este equipo.`);
   }
   busy=false;
   if(again){again=false;later()}
@@ -316,7 +338,6 @@ function connect(pick){
 $('gbtn').onclick=()=>connect(false);
 $('gfolder').onclick=()=>connect(true);
 if(folder){token?addEventListener('load',sync):status('Reconectar Drive',`Carpeta “${folder.name}”. Tocá Reconectar para sincronizar.`)}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)sync()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCam();else if($('scan').classList.contains('on'))startScan(true)});
 render();fill();$('msg').textContent='Abriendo la cámara…';startScan(true);
 </script></body></html>
