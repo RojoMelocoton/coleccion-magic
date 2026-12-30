@@ -68,6 +68,11 @@ body.cam #result:not(:empty){position:fixed;z-index:4;left:8px;right:8px;bottom:
 .zc img{flex:none;height:min(62vh,calc((100vw - 24px)*88/63));aspect-ratio:63/88;border-radius:4.5%/3.3%}
 .zc .zl{flex:none;margin:4px 0;min-height:36px;width:min(100%,300px)}
 .zc .q{display:flex;gap:6px;width:min(100%,300px)}.zc .q select{flex:1;min-width:0}.zc .to{width:min(100%,300px);margin-top:6px;flex:none}
+.zc .zes{flex:none;margin:4px 0;min-height:36px;width:min(100%,300px)}
+.zt{flex:none;width:min(100%,340px);font-size:.9rem;text-align:left}.zt:empty{display:none}.zt small{display:block;color:#c9c4e0;text-align:center;margin:4px 0}
+.zt .ln{display:flex;gap:8px;margin:4px 0}.zt .ln a{flex:1;text-align:center;color:#fff;border:1px solid #fff6;border-radius:10px;padding:8px;text-decoration:none}
+.zt .tx{background:#fff;color:#201c31;border-radius:10px;padding:8px 10px;white-space:pre-line;margin:4px 0}
+#pv img{cursor:zoom-in}
 #openq{min-width:0}#scan .row{position:relative}#openlist{position:absolute;top:100%;left:0;right:0;z-index:6;max-height:45vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #0005}
 #openlist button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0}#openlist small{color:var(--dim)}#openlist p{padding:0 12px}
 #fsort{flex:0 0 112px}
@@ -127,7 +132,7 @@ body.cam #result:not(:empty){position:fixed;z-index:4;left:8px;right:8px;bottom:
 <div id="zoom" hidden role="dialog" aria-label="Carta ampliada"><button id="zclose" aria-label="Cerrar">✕</button><p id="zcount"></p><div id="zoomrow"></div></div>
 <div id="prepanel" hidden role="dialog" aria-label="Agregar un pre-con">
 <div class="row"><b>Agregar un pre-con</b><button id="prclose" aria-label="Cerrar">✕</button></div>
-<div id="prsearch"><div class="row"><input id="prq" placeholder="Nombre del pre-con o colección" aria-label="Buscar pre-con"><select id="prlang" aria-label="Idioma del pre-con"><option value="en">Inglés</option><option value="es">Español</option></select></div></div>
+<div id="prsearch"><div class="row"><input id="prq" placeholder="Nombre del pre-con o colección" aria-label="Buscar pre-con"><select id="prlang" aria-label="Idioma del pre-con"><option value="en">Inglés</option><option value="es">Español</option></select></div><div class="row"><select id="prtype" aria-label="Tipo de mazo"><option value="">Tipo: todos</option></select></div></div>
 <p id="prmsg" role="status"></p><div id="prlist"></div>
 <div id="prdetail" hidden><p id="prtitle"></p><div id="prview"></div><div class="row"><button id="prback">Volver</button><button id="pradd" class="pri">Agregar este mazo</button></div></div></div>
 <div id="sheet" hidden><div role="dialog" aria-label="Agregar a un mazo"><p><b id="sname"></b></p><div id="sdecks"></div><div class="row"><input id="snew" placeholder="Mazo nuevo" aria-label="Nombre del mazo nuevo"><button id="sadd" class="pri">Crear y agregar</button></div><button id="sclose" class="w">Cancelar</button></div></div>
@@ -163,7 +168,10 @@ async function find(text){
     $('result').innerHTML=`<div id="pv"></div><select id="print" class="w">${prints.map((p,i)=>`<option value="${i}">${esc(p.set_name)} #${esc(p.collector_number)}, ${art(p)}</option>`).join('')}</select><button class="pri w" id="ok">Guardar (Enter)</button><button class="w" id="no">Descartar (Esc)</button>`;
     $('no').onclick=()=>{$('result').innerHTML='';pending=false;$('msg').textContent='Descartada. Mostrá otra carta.'};
     const pick=()=>{const p=prints[$('print').value];return{name:p.name,lang,qty:1,art:art(p),foil:$('foil').checked?'si':'no',box:clean($('box').value),set:p.set,num:p.collector_number,p}};
-    const show=()=>$('pv').innerHTML=`<div class="it">${img(pick())}<div><b>${esc(pick().name)}</b></div></div>`;
+    const show=()=>{const c=pick();
+      if(c.p.prices)prices[key(c)]={eur:c.p.prices.eur,foil:c.p.prices.eur_foil,t:Date.now()};
+      scanCard=c;$('pv').innerHTML=`<div class="it">${img(c)}<div><b>${esc(c.name)}</b><br>Precio: <b>${priceTag(c)}</b><br><small>Tocá la carta para ampliarla y verla en español.</small></div></div>`};
+    $('foil').onchange=()=>{if($('ok'))show()};
     $('print').onchange=show;show();
     $('ok').onclick=()=>{
       const {p,...n}=pick();
@@ -249,20 +257,21 @@ function compare(a,b){
 }
 
 // carta ampliada: todos los artes que se tienen con ese nombre
-let zName='',zFrom='';
+let zName='',zFrom='',scanCard=null;
 function renderZoom(){
   const boxes=[...new Set(cards.map(c=>c.box))].sort(),inDeck=(n,d)=>d.filter(c=>c.name===zName).map(c=>({c,note:'En el mazo '+n}));
   const mine=cards.map((c,i)=>({c,i})).filter(x=>x.c.name===zName);
   const pre=zFrom==='prview'&&preview?preview.list.map(c=>{const sc=preview.data[key(c)];return{c:{name:sc?.name||c.name,set:c.set,num:c.num,lang:$('prlang').value,foil:c.foil,qty:c.qty,art:sc?art(sc):'Normal'},note:'En el pre-con'}}).filter(x=>x.c.name===zName):null;
-  const list=pre?pre:zFrom==='dlist'?inDeck($('dsel').value,decks[$('dsel').value]||[]):zFrom==='dpick'?mine.map(x=>({c:x.c,note:x.c.box})):
+  const list=zFrom==='pv'?(scanCard?[{c:scanCard,note:'sin guardar todavía'}]:[]):pre?pre:zFrom==='dlist'?inDeck($('dsel').value,decks[$('dsel').value]||[]):zFrom==='dpick'?mine.map(x=>({c:x.c,note:x.c.box})):
     [...mine,...Object.entries(decks).flatMap(([n,d])=>inDeck(n,d.filter(c=>c.box)))];
   if(!list.length)return closeZoom();
   const top=$('zoomrow').scrollLeft;
   $('zcount').textContent=list.length>1?`${list.length} versiones. Deslizá para verlas.`:'';
   $('zoomrow').innerHTML=list.map(({c,i,note})=>`<div class="zc" data-k="${esc(key(c))}">${img(c).replace('version=small','version=large').replace('loading="lazy" ','')}
-    <p><b>${esc(c.name)}</b><br>${c.set.toUpperCase()} #${esc(c.num)}, ${c.lang.toUpperCase()}, ${esc(c.art||'Normal')}${c.foil==='si'?', foil':''}<br>×${c.qty}${note?', '+esc(note):''}<br><b>${priceTag(c)}</b></p><select class="zl" aria-label="Ver la carta en otro idioma" hidden></select>
+    <p><b>${esc(c.name)}</b><br>${c.set.toUpperCase()} #${esc(c.num)}, ${c.lang.toUpperCase()}, ${esc(c.art||'Normal')}${c.foil==='si'?', foil':''}<br>×${c.qty}${note?', '+esc(note):''}<br><b>${priceTag(c)}</b></p><button class="zes">Ver en español</button><div class="zt" aria-live="polite"></div><select class="zl" aria-label="Ver la carta en otro idioma" hidden></select>
     ${i!==undefined&&zFrom==='list'?controls(c,i,boxes):''}</div>`).join('');
   $('zoomrow').scrollLeft=top;
+  $('zoomrow').querySelectorAll('.zc').forEach(drawEs);
   fillLangs();
 }
 const LANGS={en:'Inglés',es:'Español',fr:'Francés',de:'Alemán',it:'Italiano',pt:'Portugués',ja:'Japonés',ko:'Coreano',ru:'Ruso',zhs:'Chino simplificado',zht:'Chino tradicional',ph:'Pirexiano'};
@@ -286,9 +295,77 @@ async function fillLangs(){
 }
 async function showLang(sel){
   const box=sel.closest('.zc'),k=box.dataset.k,im=box.querySelector('img'),x=(await langImages(k)).find(x=>x.lang===sel.value);
+  if(esView[k]){delete esView[k];box.querySelector('.zt').innerHTML=''}
   viewLang[k]=sel.value;im.dataset.own=im.dataset.own||im.src;im.onerror=null;im.src=x?x.url:im.dataset.own;
 }
-function closeZoom(){for(const k in viewLang)delete viewLang[k];$('zoom').hidden=true}
+function closeZoom(){for(const k in viewLang)delete viewLang[k];for(const k in esView)delete esView[k];$('zoom').hidden=true}
+
+// Ver en español (solo vista): 1) misma edición, 2) enlaces a Gatherer y Wizards, 3) otra edición, 4) traducción automática
+const esView={};
+const slug=t=>norm(t).replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function links(c){
+  const x=sets.find(s=>s.code===c.set),par=x&&sets.find(s=>s.code===x.parent_set_code),set=(par||x)?.name;
+  return `<div class="ln"><a target="_blank" rel="noopener" href="https://gatherer.wizards.com/${c.set.toUpperCase()}/es-es/${encodeURIComponent(c.num)}/${slug(c.name.split(' // ')[0])}">Buscar en Gatherer</a>`+
+    (set?`<a target="_blank" rel="noopener" href="https://magic.wizards.com/es/products/${slug(set)}/card-image-gallery">Galería de Wizards</a>`:'')+'</div>';
+}
+function drawEs(box){
+  const v=esView[box.dataset.k];if(!v)return;
+  if(v.url){const im=box.querySelector('img');im.dataset.own=im.dataset.own||im.src;im.onerror=null;im.src=v.url}
+  box.querySelector('.zt').innerHTML=`<small>${esc(v.msg)}</small>${v.links||''}${v.text?`<div class="tx">${esc(v.text)}</div>`:''}`;
+}
+const redraw=k=>$('zoomrow').querySelectorAll('.zc').forEach(b=>{if(b.dataset.k===k)drawEs(b)});
+// palabras clave con su nombre oficial: no se dejan al traductor
+const KEYS={flying:'Vuela',trample:'Arrolla',haste:'Prisa',vigilance:'Vigilancia',deathtouch:'Toque mortal',lifelink:'Vínculo vital','first strike':'Daña primero','double strike':'Daña dos veces',reach:'Alcance',menace:'Amenaza',flash:'Destello',defender:'Defensor',hexproof:'Antimaleficio',indestructible:'Indestructible'};
+async function translateLine(line,name){
+  const parts=line.toLowerCase().split(/,\s*/);
+  if(parts.every(x=>KEYS[x]))return parts.map((x,i)=>i?KEYS[x].toLowerCase():KEYS[x]).join(', ');
+  const keep=[],safe=line.split(name).join('{N}').replace(/\{[^}]+\}/g,m=>`[${keep.push(m==='{N}'?name:m)-1}]`);
+  const pieces=[];
+  for(const f of safe.match(/[^.]+[.)"]*\s*|\.+/g)||[safe]){const last=pieces.length-1;
+    last>=0&&new TextEncoder().encode(pieces[last]+f).length<450?pieces[last]+=f:pieces.push(f)}
+  let out=[];
+  for(const q of pieces){
+    const j=await getJson('https://api.mymemory.translated.net/get?langpair=en|es&q='+encodeURIComponent(q.trim()));
+    if(+j.responseStatus!==200||/MYMEMORY WARNING/.test(j.responseData.translatedText))throw new Error('cupo');
+    out.push(j.responseData.translatedText);
+  }
+  let t=out.join(' ');
+  // si el traductor perdió un símbolo, mejor la línea original que una regla mal escrita
+  if(keep.some((_,i)=>!t.includes(`[${i}]`)))return line;
+  return t.replace(/\[(\d+)\]/g,(m,i)=>keep[i]??m);
+}
+let trCache=load('mtg_tr',{});
+async function translation(card){
+  const id=card.set+'/'+card.collector_number;
+  if(trCache[id])return trCache[id];
+  const faces=card.card_faces||[card],blocks=[];
+  for(const f of faces){const lines=[f.type_line,...(f.oracle_text||'').split('\n')].filter(Boolean),out=[];
+    for(const l of lines)out.push(await translateLine(l,f.name));
+    blocks.push((faces.length>1?f.name+'\n':'')+out.join('\n'))}
+  trCache[id]=blocks.join('\n\n');put('mtg_tr',trCache);return trCache[id];
+}
+async function toSpanish(box){
+  const k=box.dataset.k,[set,num]=k.split('/'),btn=box.querySelector('.zes'),name=box.querySelector('p b').textContent;
+  const say=v=>{esView[k]=v;redraw(k)};
+  delete viewLang[k];btn.disabled=true;say({msg:'Buscando en español…'});
+  try{
+    const same=(await langImages(k)).find(x=>x.lang==='es');
+    if(same)return say({url:same.url,msg:'Imagen en español de esta edición (Scryfall).'});
+    const ln=links({set,num,name});
+    say({msg:'Scryfall no la tiene en español. Buscando otra edición…',links:ln});
+    const card=await api(`/cards/${set}/${encodeURIComponent(num)}`);
+    const oid=card.oracle_id||card.card_faces?.[0]?.oracle_id;
+    let other=null;
+    try{const r=await api('/cards/search?include_multilingual=true&unique=prints&order=released&q='+encodeURIComponent((oid?'oracleid:'+oid:`!"${card.name}"`)+' lang:es'));
+      other=r.data.find(c=>c.lang==='es'&&c.image_status!=='missing'&&c.image_status!=='placeholder')}
+    catch(e){if(e!==404)throw e}
+    const url=other&&(other.image_uris||other.card_faces?.[0]?.image_uris)?.large;
+    if(url)return say({url,links:ln,msg:`Imagen en español de otra edición (${other.set.toUpperCase()} #${other.collector_number}). El arte puede ser distinto.`});
+    say({msg:'No hay imagen en español. Traduciendo el texto…',links:ln});
+    say({links:ln,text:await translation(card),msg:'Traducción automática, no oficial. Ante una duda de reglas, vale el texto en inglés.'});
+  }catch(e){say({links:links({set,num,name}),msg:e.message==='cupo'?'El traductor gratuito llegó a su límite de hoy. Probá mañana.':'No pude completar la búsqueda. Revisá la conexión y tocá de nuevo.'})}
+  finally{$('zoomrow').querySelectorAll('.zc').forEach(b=>{if(b.dataset.k===k)b.querySelector('.zes').disabled=false})}
+}
 
 function render(){
   const boxes=[...new Set(cards.map(c=>c.box))].sort(),sel=$('fb').value;
@@ -383,23 +460,28 @@ async function loadPrecons(){
     return l.map(d=>({name:d.name,set:d.set_code,date:d.release_date||'',type:d.type,cards:async()=>
       [...(d.commander||[]),...d.cards].map(c=>({name:c.name,set:c.set_code.toLowerCase(),num:String(c.number),qty:c.count,foil:c.foil?'si':'no'}))}))}
 }
+// solo mazos armados que se venden (fuera: digitales, Secret Lair, cajas, Jumpstart y regalos)
+const SOLD={'Commander Deck':'Commander','Theme Deck':'Temático','Intro Pack':'Intro Pack','Planeswalker Deck':'Planeswalker','Starter Deck':'Inicio','Starter Kit':'Kit de inicio','Arena Starter Kit':'Kit de inicio Arena','Spellslinger Starter Kit':'Kit Spellslinger','Challenger Deck':'Challenger','Pioneer Challenger Deck':'Challenger Pioneer','Event Deck':'Evento','Modern Event Deck':'Evento Modern','Duel Deck':'Duel Deck','Game Night Deck':'Game Night','Brawl Deck':'Brawl','Planechase Deck':'Planechase','Archenemy Deck':'Archenemy','Guild Kit':'Guild Kit','Clash Pack':'Clash Pack','Premium Deck':'Premium','Enhanced Deck':'Mejorado','World Championship Deck':'Campeonato del mundo'};
+const setNames=code=>{const x=sets.find(s=>s.code===code.toLowerCase()),par=x&&sets.find(s=>s.code===x.parent_set_code);return [x?.name,par?.name].filter(Boolean).join(' ')};
 let found=[];
 function renderPre(){
   if(!preList)return;
   const words=norm($('prq').value).split(/\s+/).filter(Boolean);
-  found=preList.filter(d=>{const t=norm(`${d.name} ${d.set} ${d.type} ${d.date}`);return words.every(w=>t.includes(w))}).slice(0,30);
-  $('prlist').innerHTML=found.map((d,i)=>`<div class="it"><div><b>${esc(d.name)}</b><br><small>${esc(d.set.toUpperCase())}, ${esc(d.date.slice(0,4))}, ${esc(d.type)}</small></div><button data-i="${i}">Ver</button></div>`).join('')||'<p>No encontré ningún pre-con con ese nombre.</p>';
+  const type=$('prtype').value;
+  found=preList.filter(d=>{const t=norm(`${d.name} ${d.set} ${setNames(d.set)} ${d.type} ${d.date}`);return (!type||d.type===type)&&words.every(w=>t.includes(w))}).slice(0,30);
+  $('prlist').innerHTML=found.map((d,i)=>`<div class="it"><div><b>${esc(d.name)}</b><br><small>${esc(setNames(d.set).split(' Commander')[0]||d.set.toUpperCase())} (${esc(d.set.toUpperCase())}), ${esc(d.date.slice(0,4))}, ${esc(SOLD[d.type])}</small></div><button data-i="${i}">Ver</button></div>`).join('')||'<p>No encontré ningún pre-con con ese nombre.</p>';
 }
 const showList=()=>{$('prdetail').hidden=true;$('prsearch').hidden=$('prlist').hidden=false;preview=null;$('prmsg').textContent=''};
 function closePre(){$('prepanel').hidden=true;if($('scan').classList.contains('on'))startScan(true)}
 $('pre').onclick=async()=>{stopCam();$('prepanel').hidden=false;showList();
   if(preList)return;
   $('prmsg').textContent='Cargando la lista de pre-con…';
-  try{preList=(await loadPrecons()).sort((a,b)=>b.date.localeCompare(a.date));$('prmsg').textContent='';renderPre()}
+  try{preList=(await loadPrecons()).filter(d=>SOLD[d.type]).sort((a,b)=>b.date.localeCompare(a.date));
+    $('prtype').innerHTML='<option value="">Tipo: todos</option>'+Object.keys(SOLD).filter(t=>preList.some(d=>d.type===t)).map(t=>`<option value="${t}">${SOLD[t]}</option>`).join('');$('prmsg').textContent='';renderPre()}
   catch(e){$('prmsg').textContent='No pude cargar la lista. Revisá la conexión, cerrá y volvé a entrar.'}};
 $('prclose').onclick=closePre;
 $('prback').onclick=showList;
-$('prq').oninput=renderPre;
+$('prq').oninput=$('prtype').oninput=renderPre;
 let preview=null,adding=false;
 async function showPrecon(d){
   if(adding)return;adding=true;$('prmsg').textContent='Cargando '+d.name+'…';
@@ -522,7 +604,7 @@ async function scan(mine){
   }
 }
 document.addEventListener('keydown',e=>{
-  if(!pending||!$('ok'))return;
+  if(!pending||!$('ok')||!$('zoom').hidden)return;
   if(e.key==='Enter'){e.preventDefault();$('ok').click()}
   if(e.key==='Escape')$('no').click();
 });
@@ -619,11 +701,11 @@ function connect(pick){
 }
 $('gbtn').onclick=()=>mode==='drive'?connect(false):document.querySelector('nav [data-t=file]').click();
 $('fmode').onchange=e=>setMode(e.target.value);
-document.addEventListener('click',e=>{const t=e.target,w=t.tagName==='IMG'&&t.closest('#list,#dlist,#dpick,#prview');
+document.addEventListener('click',e=>{const t=e.target,w=t.tagName==='IMG'&&t.closest('#list,#dlist,#dpick,#prview,#pv');
   if(!w)return;zName=t.alt;zFrom=w.id;$('zoom').hidden=false;$('zoomrow').innerHTML='';renderZoom();
   const v=[...$('zoomrow').querySelectorAll('.zc')].find(x=>x.querySelector('img').src.split('?')[0]===t.src.split('?')[0]);if(v)$('zoomrow').scrollLeft=v.offsetLeft-$('zoomrow').offsetLeft});
 $('zclose').onclick=closeZoom;
-$('zoom').onclick=e=>{if(e.target.closest('[data-a]'))return cardAction(e);if(!e.target.closest('select,button,p'))closeZoom()};
+$('zoom').onclick=e=>{if(e.target.closest('[data-a]'))return cardAction(e);const es=e.target.closest('.zes');if(es)return toSpanish(es.closest('.zc'));if(!e.target.closest('select,button,p,a,.zt'))closeZoom()};
 $('zoom').onchange=e=>e.target.classList.contains('zl')?showLang(e.target):moveCard(e);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeZoom()});
 $('gfolder').onclick=()=>connect(true);
