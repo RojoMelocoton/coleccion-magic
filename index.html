@@ -4,39 +4,40 @@
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="https://apis.google.com/js/api.js" async></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Uncial+Antiqua&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Uncial+Antiqua&family=EB+Garamond:wght@500;700&display=swap">
 <style>
-:root{--bg:#f1eff6;--card:#fff;--ink:#201c31;--dim:#6b6684;--line:#d9d5e6;--acc:#5a3fb0;--gold:#9a7418;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#17142a;--card:#231f3b;--ink:#efedf8;--dim:#a39ec0;--line:#39335a;--acc:#8b6ce0;--gold:#e0bb62;color-scheme:dark}}
+:root{--bg:#14100d;--card:#221b15;--ink:#f1e7d3;--dim:#b3a283;--line:#6e5526;--acc:#e3bd6a;--gold:#e3bd6a;--frame:#b8933f;color-scheme:dark}
 *{box-sizing:border-box}
-body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0 auto;max-width:640px;padding:8px 12px 0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;margin-bottom:10px;position:relative}
-header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:3px;background:linear-gradient(90deg,#f3e9b5 0 20%,#3d8fd1 0 40%,#6d6478 0 60%,#d9544d 0 80%,#3f9c6b 0)}
-h1{font:400 clamp(.95rem,4.6vw,1.35rem) "Uncial Antiqua",Marcellus,Georgia,serif;color:var(--gold);margin:0;white-space:nowrap}p{margin:6px 0}
-input,select,button{font:inherit;min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);max-width:100%}
+body{font-family:'EB Garamond',Georgia,serif;font-size:17px;background:var(--bg);color:var(--ink);margin:0 auto;max-width:640px;padding:8px 12px 0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:5px;margin-bottom:7px;border-bottom:1px solid var(--line)}
+h1{font:400 clamp(.95rem,4.8vw,1.15rem) "Uncial Antiqua",Marcellus,Georgia,serif;color:var(--gold);margin:0;white-space:nowrap}
+#hright{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:.78rem;line-height:1.2;color:var(--dim);white-space:nowrap}p{margin:6px 0}
+input,select,button{font:inherit;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);max-width:100%}
 input[type=checkbox]{min-height:0;width:18px;height:18px;accent-color:var(--acc)}
 button{cursor:pointer}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.pri{background:var(--acc);border-color:var(--acc);color:#14100d;font-weight:700}button:disabled{opacity:.4;cursor:default}
 .w{width:100%;margin:4px 0}.row{display:flex;gap:8px;margin:8px 0;align-items:center}.row>*{flex:1;min-width:0}
-#gbtn{min-height:32px;padding:2px 12px;font-size:.8rem;border-radius:99px;display:flex;align-items:center;gap:6px}
+#gbtn{min-height:24px;padding:0 8px;font-size:.72rem;border-radius:99px;display:flex;align-items:center;gap:6px}
 #gbtn::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--dim)}
 #gbtn[data-s=ok]::before{background:#3f9c6b}#gbtn[data-s=warn]::before{background:#e0a33a}
 nav{order:9;flex:none;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);margin:0 -12px;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
 nav button{flex:1;max-width:160px;border:0;background:none;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.72rem;padding:6px 0}
 nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-nav button[aria-pressed=true]{color:var(--acc);font-weight:600}
+nav button[aria-pressed=true]{color:var(--acc);font-weight:700}
 header{flex:none}section{display:none}section.on{display:block;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 2px 8px}
-#col.on{display:flex;flex-direction:column}
+#col.on,#decks.on{display:flex;flex-direction:column;position:relative;overflow:hidden}
 [hidden]{display:none!important}
-#col #flands{flex:0 0 auto;min-height:36px;padding:4px 8px;font-size:.85rem}#bqty{flex:0 0 64px}#badd{flex:0 0 auto}#prepanel{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column;padding:8px 12px calc(8px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+#bqty{flex:0 0 64px}#badd{flex:0 0 auto}#prepanel{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column;padding:8px 12px calc(8px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
 #prepanel>.row b{flex:1}#prclose{flex:0 0 42px}#prlist{flex:1;min-height:0;overflow-y:auto}#prdetail{flex:1;min-height:0;display:flex;flex-direction:column}
 #prview{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));grid-auto-rows:max-content;align-content:start;gap:8px}
 #prview img{width:100%;aspect-ratio:63/88;border-radius:5%/3.6%;background:var(--card);cursor:zoom-in;display:block}
 #manual #pre,#manual #find{padding:8px 10px}
 #prlist .it{align-items:center;margin:4px 0}#prlist button{flex:none}
-#col .foil{min-height:36px;padding:0 8px;font-size:.85rem}#col #fmz{flex:0 0 auto}#col header{margin:0}
-#col input,#col select,#col #fmz{min-height:36px;padding:4px 8px;font-size:.85rem}
-#col .row{margin:3px 0;flex:none}#col .w{margin:0 0 3px;flex:none}#fm{max-width:78px}
+#col .row,#decks .row{margin:4px 0;flex:none}
+.row>.fbtn{flex:0 0 auto;border-color:var(--gold);color:var(--gold)}.row>.fbtn.act{background:var(--gold);color:#14100d;font-weight:700}
+.row>#fsort,.row>#dsort{flex:0 0 112px;padding:4px 6px}
+#fpanel{position:absolute;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:2px solid var(--frame);border-radius:18px 18px 0 0;padding:10px;box-shadow:0 -10px 28px #000a}
+#selbar{flex:none;border-top:2px solid var(--frame);padding-top:2px}#selbar b{color:var(--gold)}#selbar button{flex:0 0 auto}
 #box{width:100%;border-color:var(--gold)}
 .row .foil{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .foil:has(:checked){border-color:var(--gold);color:var(--gold);font-weight:600}
@@ -51,16 +52,28 @@ body.cam #result:not(:empty){position:fixed;z-index:4;left:8px;right:8px;bottom:
 #result button{width:calc(50% - 4px);margin-top:6px}#result #no{margin-left:8px}
 #pv .it{justify-content:center;align-items:center;background:none;border:0;padding:0}#pv img{height:30vh;width:auto;aspect-ratio:63/88}#pv .it div{flex:0 1 45%}
 #pips{display:flex;justify-content:space-between;margin:5px 4px;flex:none}
-#pips button{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:0;background:none;opacity:.55}
+#pips button{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;border:0;background:none;opacity:.55}
 #pips img{width:100%;height:100%;display:block;border-radius:50%;pointer-events:none}
 #pips [aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px var(--acc),0 0 0 5px var(--gold)}
-#flands[aria-pressed=true],#fmz[aria-pressed=true]{border-color:var(--gold);color:var(--gold);font-weight:600}
+#fmz[aria-pressed=true]{border-color:var(--gold);color:var(--gold);font-weight:600}
 .tile .d{color:var(--gold)}.tile .pr{color:var(--ink);font-weight:700}
-#count{font:400 1rem Marcellus,Georgia,serif;color:var(--gold);margin:0}
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-rows:max-content;align-content:start;gap:12px;flex:1;min-height:0;overflow-y:auto;padding:4px 1px}
-@media(max-height:520px){#col.on{display:block}#list{overflow:visible}}
+#count,#dsum{color:var(--gold);margin:2px 0;flex:none;font-size:.9rem}#count:empty,#dsum:empty,#dmsg:empty{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));grid-auto-rows:max-content;align-content:start;gap:12px 10px;flex:1;min-height:0;overflow-y:auto;padding:4px 1px}
+.grid.three{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px 8px}
+.grid>p,.grid>div.empty{grid-column:1/-1}
+.grid .tile img{border:2px solid var(--frame);padding:4px;background:#241c14;border-radius:8px}
+#list{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#list img{-webkit-user-drag:none}
+.tile.sel img{border-color:#f4d896;border-width:4px;padding:2px}.tile.sel::after{content:"✓";position:absolute;top:6px;left:6px;background:var(--gold);color:#14100d;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.tl{display:flex;justify-content:space-between;align-items:baseline;gap:4px;margin-top:3px}.tl b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tl span{flex:none;white-space:nowrap}
+.three .tl{display:block}.three .tl b,.three .tl span{display:block}
+.st{display:flex;align-items:center;gap:3px;margin-top:3px}.st button{flex:1;min-width:0;min-height:40px;padding:0}.st b{min-width:20px;text-align:center;color:var(--gold)}
+.tile small.left{text-align:center}
+#dmode,#dview{flex:1;min-height:0;display:flex;flex-direction:column}
+#dtitle{color:var(--gold)}.row>#ddone,.row>#dadd{flex:0 0 auto}#dact>#dedit{flex:1.6}#dfoot button,#dact button{padding:6px 4px;font-size:.9rem}
+#dchart{overflow-y:auto;max-height:45%;flex:none}
+#dimp{position:absolute;inset:0;z-index:6;background:var(--bg);overflow-y:auto;padding-bottom:12px}
 .tile .to{width:100%;margin-top:4px}
-#list .tile img,#dlist img,#dpick img{cursor:zoom-in}
+#list .tile img,#dlist img,#dcards img{cursor:zoom-in}
 #zoom{position:fixed;inset:0;z-index:9;background:#000e;display:flex;flex-direction:column;justify-content:center;color:#fff}
 #zoom p{text-align:center;margin:4px 0;font-size:.85rem}#zclose{position:absolute;top:8px;right:8px;z-index:1;width:42px}
 #zoomrow{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;max-height:100%}
@@ -75,13 +88,11 @@ body.cam #result:not(:empty){position:fixed;z-index:4;left:8px;right:8px;bottom:
 #pv img{cursor:zoom-in}
 #openq{min-width:0}#scan .row{position:relative}#openlist{position:absolute;top:100%;left:0;right:0;z-index:6;max-height:45vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #0005}
 #openlist button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0}#openlist small{color:var(--dim)}#openlist p{padding:0 12px}
-#fsort{flex:0 0 112px}
-#dpick{max-height:38vh;overflow-y:auto}#dpick .it{margin:4px 0;align-items:center}#dpick img{width:36px;height:50px}#dpick button{flex:none}
 #sheet{position:fixed;inset:0;z-index:10;background:#0008;display:flex;align-items:flex-end;justify-content:center}#sheet[hidden]{display:none}
 #sheet>div{background:var(--card);border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));width:100%;max-width:640px;max-height:75vh;overflow:auto}
 .tile{position:relative;min-width:0;font-size:.8rem}.tile img{width:100%;aspect-ratio:63/88;border-radius:5%/3.6%;background:var(--card);display:block}
-.tile .n{position:absolute;top:6px;right:6px;background:#17142ae6;color:#f4d88a;border-radius:99px;padding:2px 9px;font-weight:700}
-.tile b{display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile small{display:block;color:var(--dim)}
+.tile .n{position:absolute;top:6px;right:6px;background:#14100de6;color:#f4d88a;border-radius:99px;padding:2px 9px;font-weight:700}
+.tile b{display:block}.tile small{display:block;color:var(--dim)}
 .tile .q{display:flex;gap:4px;margin-top:4px}.tile button,.tile select{min-height:34px;padding:2px 6px;border-radius:9px}.tile button{width:36px}.tile select{flex:1;min-width:0}
 .it{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);padding:8px;margin:8px 0;border-radius:14px}
 .it img{width:64px;height:89px;border-radius:5px}.it div{flex:1;min-width:0}
@@ -90,7 +101,7 @@ body.cam #result:not(:empty){position:fixed;z-index:4;left:8px;right:8px;bottom:
 .zc .q{flex-wrap:wrap}.zc .cq{width:min(100%,300px);display:flex;gap:6px;margin-top:6px;flex:none}.zc .cq>*{flex:1;min-width:0}
 .tile .cq{display:flex;gap:4px;margin-top:4px}.tile .cq>*{flex:1;min-width:0;width:auto;min-height:34px;padding:2px 4px;border-radius:9px}
 [aria-pressed=true].tr,.wsub[aria-pressed=true]{border-color:var(--gold);color:var(--gold);font-weight:600}
-nav button{min-width:0;font-size:.68rem}
+nav button{min-width:0;font-size:.8rem;min-height:48px}
 #wish,#decks{font-size:.95rem}#wlist .it,#wfound .it{align-items:center}#wlist .it button,#wfound .it button{flex:none}
 #wfound{max-height:40vh;overflow-y:auto}
 details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0}summary{cursor:pointer;font-weight:600}
@@ -103,7 +114,7 @@ details textarea{width:100%;min-height:120px;font:inherit;border:1px solid var(-
 #sugg button{min-height:34px;padding:2px 10px;font-size:.85rem}#sugg span{flex:0 0 100%;text-align:center;color:#fff;text-shadow:0 1px 3px #000;font-size:.8rem}
 #torch{position:absolute;top:8px;right:8px;z-index:2;min-height:36px;padding:2px 10px}
 </style></head><body>
-<header><h1>Mi colección Magic</h1><button id="gbtn">Conectar Drive</button></header>
+<header><h1>Mi colección Magic</h1><div id="hright"><span id="hstat"></span><button id="gbtn">Conectar Drive</button></div></header>
 <nav><button data-t="scan" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>Escanear</button><button data-t="col"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Colección</button><button data-t="decks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h11v14H8zM5 17V3h11"/></svg>Mazos</button><button data-t="wish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.6-8-10.5C4 6.9 6 5 8.4 5c1.6 0 2.9.9 3.6 2.2C12.7 5.900 14 5 15.600 5 18 5 20 6.9 20 9.500 20 15.400 12 20 12 20z"/></svg>Deseos</button><button data-t="file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>Archivo</button></nav>
 <section id="scan" class="on">
 <div class="row"><input id="box" aria-label="Contenedor actual" placeholder="Contenedor (ej.: Caja azul)"><input id="openq" type="search" autocomplete="off" placeholder="Sobre: cualquiera" aria-label="Buscar la colección que estás abriendo" role="combobox" aria-expanded="false"><div id="openlist" hidden></div></div>
@@ -116,35 +127,41 @@ details textarea{width:100%;min-height:120px;font:inherit;border:1px solid var(-
 </section>
 
 <section id="col">
-<div class="row"><input id="fq" placeholder="Nombre o tipo" aria-label="Buscar por nombre, tipo o legendaria"><select id="fsort" aria-label="Ordenar"><option value="name">A-Z</option><option value="mvup">Maná ↑</option><option value="mvdown">Maná ↓</option><option value="color">Color</option><option value="type">Tipo</option><option value="box">Contenedor</option><option value="pdown">Precio ↓</option><option value="pup">Precio ↑</option></select></div>
+<div class="row"><input id="fq" placeholder="Nombre o tipo" aria-label="Buscar por nombre, tipo o legendaria"><button class="fbtn" aria-expanded="false">Filtros</button><select id="fsort" aria-label="Ordenar"><option value="name">A-Z</option><option value="mvup">Maná ↑</option><option value="mvdown">Maná ↓</option><option value="color">Color</option><option value="type">Tipo</option><option value="box">Contenedor</option><option value="pdown">Precio ↓</option><option value="pup">Precio ↑</option></select></div>
+<p id="count" role="status"></p>
+<div id="list" class="grid"></div>
+<div id="selbar" hidden><div class="row"><b id="seln"></b><button id="selno">Cancelar</button></div><div class="row"><select id="seldeck" aria-label="Mazo de destino"></select><button id="seladd" class="pri">Agregar al mazo</button></div></div>
+<div id="fpanel" hidden role="group" aria-label="Filtros">
 <div id="pips" role="group" aria-label="Color"><button data-c="W" aria-pressed="false" aria-label="Blanco" title="Blanco"><img src="https://svgs.scryfall.io/card-symbols/W.svg" alt="B"></button><button data-c="U" aria-pressed="false" aria-label="Azul" title="Azul"><img src="https://svgs.scryfall.io/card-symbols/U.svg" alt="U"></button><button data-c="B" aria-pressed="false" aria-label="Negro" title="Negro"><img src="https://svgs.scryfall.io/card-symbols/B.svg" alt="N"></button><button data-c="R" aria-pressed="false" aria-label="Rojo" title="Rojo"><img src="https://svgs.scryfall.io/card-symbols/R.svg" alt="R"></button><button data-c="G" aria-pressed="false" aria-label="Verde" title="Verde"><img src="https://svgs.scryfall.io/card-symbols/G.svg" alt="V"></button><button data-c="none" aria-pressed="false" aria-label="Incoloro" title="Incoloro"><img src="https://svgs.scryfall.io/card-symbols/C.svg" alt="I"></button></div>
-<div class="row"><input id="fm" type="number" min="0" placeholder="Maná" aria-label="Coste de maná"><select id="ft" aria-label="Tipo"><option value="">Tipo: todos</option><option value="Creature">Criatura</option><option value="Instant">Instantáneo</option><option value="Sorcery">Conjuro</option><option value="Enchantment">Encantamiento</option><option value="Artifact">Artefacto</option><option value="Planeswalker">Planeswalker</option><option value="Land">Tierra</option></select><select id="fb" aria-label="Contenedor"></select></div>
-<div class="row"><p id="count"></p><button id="fmz" aria-pressed="false">Ver cartas en mazos</button><button id="flands" aria-pressed="false">Tierras full art</button></div>
-<div id="list"></div>
+<div class="row"><select id="fm" aria-label="Coste de maná"><option value="">Maná: todos</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">6+</option></select><select id="ft" aria-label="Tipo"><option value="">Tipo: todos</option><option value="Creature">Criatura</option><option value="Instant">Instantáneo</option><option value="Sorcery">Conjuro</option><option value="Enchantment">Encantamiento</option><option value="Artifact">Artefacto</option><option value="Planeswalker">Planeswalker</option><option value="Land">Tierra</option></select></div>
+<div class="row"><select id="fb" aria-label="Contenedor"></select><button id="fmz" aria-pressed="false">Ver cartas en mazos</button></div>
+<button id="fdone" class="pri w">Cerrar</button></div>
 </section>
 
 <section id="decks">
-<div class="row"><input id="dn" placeholder="Nombre del mazo"><button id="dadd" class="pri">Crear mazo</button></div>
-<select id="dsel" class="w"></select>
-<div id="dadder"><div class="row"><input id="dq" placeholder="Escribí para buscar una carta" aria-label="Buscar carta para el mazo"><select id="dbox" aria-label="Filtrar por contenedor"></select></div>
-<div id="dpick"></div>
-<div class="row"><select id="bland" aria-label="Tierra básica"><option value="Plains">Llanura</option><option value="Island">Isla</option><option value="Swamp">Pantano</option><option value="Mountain">Montaña</option><option value="Forest">Bosque</option><option value="Wastes">Yermo</option></select><input id="bqty" type="number" min="1" value="1" aria-label="Cantidad de tierras"><button id="badd">Sumar tierra</button></div></div>
-<button id="ddis" class="w">Desarmar mazo</button>
+<div id="dview">
+<div class="row"><select id="dsel" aria-label="Mazo"></select><button id="dadd">+ Nuevo</button></div>
+<div class="row" id="dact"><button id="dedit" class="pri">Editar mazo</button><button id="dstatb" aria-expanded="false">Estadísticas</button><button id="dexpb" aria-expanded="false">Exportar</button></div>
+<div class="row" id="dexp" hidden><button id="dcopy">Copiar lista</button><button id="ddown">Descargar lista</button></div>
+<p id="dmsg" role="status"></p><p id="dsum"></p>
+<div id="dchart" hidden></div>
+<div id="dlist" class="grid three"></div></div>
+<div id="dmode" hidden>
+<div class="row"><b id="dtitle"></b><button id="ddone" class="pri">Listo</button></div>
+<div class="row"><input id="dq" placeholder="Buscar en la colección" aria-label="Buscar en la colección"><button class="fbtn" aria-expanded="false">Filtros</button><select id="dsort" aria-label="Ordenar"><option value="name">A-Z</option><option value="mvup">Maná ↑</option><option value="mvdown">Maná ↓</option><option value="color">Color</option><option value="type">Tipo</option><option value="box">Contenedor</option><option value="pdown">Precio ↓</option><option value="pup">Precio ↑</option></select></div>
+<div id="dcards" class="grid three"></div>
+<div class="row" id="dlands" hidden><select id="bland" aria-label="Tierra básica"><option value="Plains">Llanura</option><option value="Island">Isla</option><option value="Swamp">Pantano</option><option value="Mountain">Montaña</option><option value="Forest">Bosque</option><option value="Wastes">Yermo</option></select><input id="bqty" type="number" min="1" value="1" aria-label="Cantidad de tierras"><button id="badd">Sumar tierra</button></div>
 <div id="dpanel" class="it" hidden><div>
 <label>¿Dónde van las cartas?<select id="ddest" class="w"></select></label>
 <input id="dnew" class="w" placeholder="Nombre del contenedor" aria-label="Nombre del contenedor" hidden>
 <div class="row"><button id="dok" class="pri">Desarmar</button><button id="dno">Cancelar</button></div></div></div>
-<div id="dtools">
-<div class="row"><button id="dcopy">Copiar lista</button><button id="ddown">Descargar lista</button></div>
-<p id="dmsg" role="status"></p>
-<details id="dstats"><summary>Estadísticas del mazo</summary><div id="dchart"></div></details></div>
-<details id="dimp"><summary>Importar una lista de texto</summary>
+<div class="row" id="dfoot"><button id="dlandb">Tierras básicas</button><button id="dimpb">Importar lista</button><button id="ddis">Desarmar</button></div></div>
+<div id="dimp" hidden><div class="row"><b>Importar una lista de texto</b><button id="iclose" style="flex:0 0 auto">Cerrar</button></div>
 <input id="iname" class="w" placeholder="Nombre del mazo" aria-label="Nombre del mazo importado">
 <textarea id="itext" aria-label="Lista del mazo" placeholder="1 Sol Ring (FRC) 21&#10;4 Lightning Bolt"></textarea>
 <button id="icheck" class="pri w">Revisar lista</button><p id="imsg" role="status"></p>
 <div id="ires" hidden><div id="imiss"></div><label class="row"><input type="checkbox" id="iwish" checked style="flex:0 0 auto"> <span>Mandar las que faltan a Deseos</span></label>
-<button id="imake" class="pri w">Crear mazo con las que tengo</button></div></details>
-<div id="dlist"></div>
+<button id="imake" class="pri w">Crear mazo con las que tengo</button></div></div>
 </section>
 
 <section id="wish">
@@ -288,12 +305,12 @@ async function loadPrices(){
     pricing=false;render();
   }catch(e){priceFail=Date.now();pricing=false}
 }
-const colors=new Set();let showDecks=false,showLands=false;
+const colors=new Set(),picks=new Set();let showDecks=false,selecting=false,editing=false,flash='';
 const tradeOf=c=>trade.find(x=>uid(x)===uid(c));
 const controls=(c,i,boxes)=>`<div class="q"><button data-a="less" data-i="${i}" aria-label="Quitar una">−</button><select data-i="${i}" aria-label="Contenedor">${boxes.map(x=>`<option ${x===c.box?'selected':''}>${esc(x)}</option>`).join('')}<option value="__new">Otro…</option></select><button data-a="more" data-i="${i}" aria-label="Sumar una">+</button></div><div class="cq"><select data-cond="${i}" aria-label="Estado">${condOpts(cards[i].cond)}</select><button class="tr" data-a="trade" data-i="${i}" aria-pressed="${!!tradeOf(cards[i])}">${tradeOf(cards[i])?'En cambio: '+tradeOf(cards[i]).qty:'Para cambio'}</button></div><button class="to" data-a="deck" data-i="${i}">Agregar a mazo</button>`;
 const TYPES=['Creature','Planeswalker','Instant','Sorcery','Enchantment','Artifact','Land'];
-function compare(a,b){
-  const m=$('fsort').value,d=c=>info[key(c)]||{type:'',colors:[],mv:0},x=d(a),y=d(b);
+function compare(a,b,m=$('fsort').value){
+  const d=c=>info[key(c)]||{type:'',colors:[],mv:0},x=d(a),y=d(b);
   if(m==='pdown'||m==='pup'){const p=price(a),q=price(b);
     // las cartas sin precio van siempre al final
     return (p===null)-(q===null)||(p===null?0:m==='pdown'?q-p:p-q)||a.name.localeCompare(b.name)}
@@ -310,7 +327,7 @@ function renderZoom(){
   const mine=cards.map((c,i)=>({c,i})).filter(x=>x.c.name===zName);
   const pre=zFrom==='prview'&&preview?preview.list.map(c=>{const sc=preview.data[key(c)];return{c:{name:sc?.name||c.name,set:c.set,num:c.num,lang:$('prlang').value,foil:c.foil,qty:c.qty,art:sc?art(sc):'Normal'},note:'En el pre-con'}}).filter(x=>x.c.name===zName):null;
   const wl=zFrom==='wlist'?(showTrade?trade:wish):zFrom==='wfound'?wfound.map(p=>({name:p.name,set:p.set,num:p.collector_number,lang:'en',foil:'no',qty:1})):null;
-  const list=wl?wl.filter(c=>c.name===zName).map(c=>({c})):zFrom==='pv'?(scanCard?[{c:scanCard,note:'sin guardar todavía'}]:[]):pre?pre:zFrom==='dlist'?inDeck($('dsel').value,decks[$('dsel').value]||[]):zFrom==='dpick'?mine.map(x=>({c:x.c,note:x.c.box})):
+  const list=wl?wl.filter(c=>c.name===zName).map(c=>({c})):zFrom==='pv'?(scanCard?[{c:scanCard,note:'sin guardar todavía'}]:[]):pre?pre:zFrom==='dlist'?inDeck($('dsel').value,decks[$('dsel').value]||[]):zFrom==='dcards'?[...mine.map(x=>({c:x.c,note:x.c.box})),...inDeck($('dsel').value,decks[$('dsel').value]||[])]:
     [...mine,...Object.entries(decks).flatMap(([n,d])=>inDeck(n,d.filter(c=>c.box)))];
   if(!list.length)return closeZoom();
   const top=$('zoomrow').scrollLeft;
@@ -416,28 +433,37 @@ async function toSpanish(box){
   }catch(e){say({links:links({set,num,name}),msg:e.message==='cupo'?'El traductor gratuito llegó a su límite de hoy. Probá mañana.':'No pude completar la búsqueda. Revisá la conexión y tocá de nuevo.'})}
 }
 
+const filtered=()=>colors.size||$('fm').value!==''||$('ft').value||$('fb').value;
+function passes(c,q){
+  const d=info[key(c)]||{type:'',colors:[],mv:0},mv=$('fm').value,box=$('fb').value;
+  const words=norm(q).replace(/legendari[oa]s?/g,'legendary').split(/\s+/).filter(Boolean),txt=norm(c.name+' '+d.type);
+  // el valor 7 es la opción "6+": más de 6
+  return words.every(w=>txt.includes(w))&&(!box||c.box===box)&&(mv===''||(mv==='7'?d.mv>=7:d.mv==mv))&&d.type.includes($('ft').value)&&(colors.has('none')?!d.colors.length:[...colors].every(x=>d.colors.includes(x)));
+}
+const tile=(c,badge,price,extra='',attrs='')=>`<div class="tile"${attrs}>${img(c)}${badge?`<span class="n">${badge}</span>`:''}<div class="tl"><b>${esc(c.name)}</b><span class="pr">${price}</span></div>${extra}</div>`;
+const badge=(c,qty,always)=>[always||qty>1?'×'+qty:'',c.foil==='si'?'foil':''].filter(Boolean).join(' ');
 function render(){
   const boxes=[...new Set(cards.map(c=>c.box))].sort(),sel=$('fb').value;
   $('fb').innerHTML='<option value="">Contenedor: todos</option>'+boxes.map(b=>`<option>${esc(b)}</option>`).join('');$('fb').value=boxes.includes(sel)?sel:'';
-  const words=norm($('fq').value).replace(/legendari[oa]s?/g,'legendary').split(/\s+/).filter(Boolean),mv=$('fm').value,t=$('ft').value;
-  const match=c=>{const d=info[key(c)]||{type:'',colors:[]};
-    const txt=norm(c.name+' '+d.type);
-    return (isBasic(c)&&isFull(c))===showLands&&words.every(w=>txt.includes(w))&&(!$('fb').value||c.box===$('fb').value)&&(mv===''||d.mv==mv)&&d.type.includes(t)&&(colors.has('none')?!d.colors.length:[...colors].every(x=>d.colors.includes(x)))};
+  const q=$('fq').value,match=c=>passes(c,q);
   const out=cards.map((c,i)=>[c,i]).filter(([c])=>match(c));
   // las cartas de mazos sin contenedor son antiguas y ya figuran en la colección
   const deckOut=showDecks?Object.entries(decks).flatMap(([n,d])=>d.filter(c=>c.box&&!$('fb').value&&match(c)).map(c=>[c,n])):[];
-  const inDecks=Object.values(decks).flat().filter(c=>c.box).reduce((s,c)=>s+c.qty,0);
-  $('count').textContent=cards.length||inDecks?`${out.concat(deckOut).reduce((s,[c])=>s+c.qty,0)} cartas${inDecks?(showDecks?', incluidas las de mazos':`, ${inDecks} más en mazos`):''}`:'Todavía no hay cartas. Escaneá la primera.';
-  const value=worth(out.concat(deckOut).map(x=>x[0]));if(value)$('count').textContent+=` · ${euro(value)}`;
-  if(showLands&&!out.length&&!deckOut.length)$('count').textContent='No hay tierras full art para mostrar.';
+  const owned=[...cards,...Object.values(decks).flat().filter(c=>c.box)],total=owned.reduce((a,c)=>a+c.qty,0);
+  $('hstat').textContent=total?`${total} cartas${worth(owned)?' · '+euro(worth(owned)):''}`:'';
+  const shown=out.concat(deckOut).map(x=>x[0]),n=shown.reduce((a,c)=>a+c.qty,0);
+  $('count').textContent=flash||(!total?'Todavía no hay cartas. Escaneá la primera.':q.trim()||filtered()||showDecks?`${n} cartas${showDecks?', incluidas las de mazos':''}${worth(shown)?' · '+euro(worth(shown)):''}`:'');
   const groups=new Map();
   out.forEach(x=>{const n=x[0].name;groups.has(n)?groups.get(n).push(x):groups.set(n,[x])});
   const sorted=[...groups.values()].map(g=>g.sort((a,b)=>compare(a[0],b[0]))).sort((a,b)=>compare(a[0][0],b[0][0]));
   deckOut.sort((a,b)=>compare(a[0],b[0]));
-  $('list').innerHTML=sorted.map(g=>{const [c,i]=g[0],qty=g.reduce((t,[x])=>t+x.qty,0);
-    const head=`<div class="tile">${img(c)}<span class="n">×${qty}</span><b>${esc(c.name)}</b>`;
-    if(g.length>1)return head+`<small class="pr">${euro(worth(g.map(x=>x[0])))} en total</small><small>${g.length} versiones. Tocá la carta.</small></div>`;
-    return head+`<small class="pr">${priceTag(c)}</small><small>${c.lang.toUpperCase()}, ${esc(c.art)}${c.foil==='si'?', foil':''}, ${c.cond||'NM'}</small>${controls(c,i,boxes)}</div>`}).join('')+deckOut.map(([c,n])=>`<div class="tile">${img(c)}<span class="n">×${c.qty}</span><b>${esc(c.name)}</b><small>${c.lang.toUpperCase()}, ${esc(c.art||'Normal')}${c.foil==='si'?', foil':''}</small><small class="d">En el mazo ${esc(n)}</small><small class="pr">${priceTag(c)}</small></div>`).join('');
+  const top=$('list').scrollTop;
+  $('list').innerHTML=sorted.map(g=>{const [c]=g[0],qty=g.reduce((t,[x])=>t+x.qty,0);
+    return tile(c,badge(c,qty),g.length>1?euro(worth(g.map(x=>x[0]))):priceTag(c),'',` data-n="${esc(c.name)}"`)}).join('')+deckOut.map(([c,n])=>tile(c,badge(c,c.qty),priceTag(c),`<small class="d">En ${esc(n)}</small>`)).join('');
+  $('list').scrollTop=top;
+  updateSel();
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.toggle('act',!!(filtered()||showDecks)));
+  if($('fpanel').parentElement.id==='col')$('fdone').textContent=`Ver ${n} cartas`;
   if(!$('zoom').hidden)renderZoom();
   loadPrices();
   renderDecks();
@@ -453,14 +479,11 @@ function moveCard(e){
   if(ci!==undefined){const c=cards[ci],t=tradeOf(c);c.cond=e.target.value;if(t)t.cond=c.cond;save();return render()}
   const c=cards[e.target.dataset.i];if(!c)return;let v=e.target.value;
   if(v==='__new')v=clean(prompt('Nombre del contenedor')||'');if(v)c.box=v;save();render()}
-$('list').onclick=cardAction;
-$('list').onchange=moveCard;
-['fq','fm','ft','fb','fsort'].forEach(id=>$(id).oninput=render);
+['fq','fm','ft','fb','fsort'].forEach(id=>$(id).oninput=()=>{flash='';render()});
 $('pips').onclick=e=>{const v=e.target.dataset.c;if(!v)return;
   if(colors.has(v))colors.delete(v);
   else{if(v==='none')colors.clear();else colors.delete('none');colors.add(v)}
   $('pips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',colors.has(b.dataset.c)));render()};
-$('flands').onclick=()=>{showLands=!showLands;$('flands').setAttribute('aria-pressed',showLands);render()};
 $('fmz').onclick=()=>{showDecks=!showDecks;$('fmz').setAttribute('aria-pressed',showDecks);$('fmz').textContent=showDecks?'Ocultar cartas en mazos':'Ver cartas en mazos';render()};
 
 function toBox(c,box,qty){
@@ -468,35 +491,98 @@ function toBox(c,box,qty){
   const old=cards.find(x=>uid(x)===uid(n)&&x.box===box);
   old?old.qty+=qty:cards.push(n);
 }
-function toDeck(name,c){
-  const d=decks[name],i=cards.indexOf(c);if(!d||i<0)return;
+function closeFilters(){$('fpanel').hidden=true;document.querySelectorAll('.fbtn').forEach(b=>b.setAttribute('aria-expanded','false'))}
+document.querySelectorAll('.fbtn').forEach(b=>b.onclick=()=>{
+  const sec=b.closest('section'),open=$('fpanel').hidden||$('fpanel').parentElement!==sec;closeFilters();if(!open)return;
+  sec.appendChild($('fpanel'));$('fmz').hidden=sec.id==='decks';$('fpanel').hidden=false;b.setAttribute('aria-expanded','true');render()});
+$('fdone').onclick=closeFilters;
+
+// selección múltiple: se activa manteniendo pulsada una carta
+function updateSel(){
+  $('selbar').hidden=!selecting;
+  $('list').querySelectorAll('.tile[data-n]').forEach(t=>t.classList.toggle('sel',picks.has(t.dataset.n)));
+  if(!selecting)return;
+  $('seln').textContent=picks.size===1?'1 carta seleccionada':`${picks.size} cartas seleccionadas`;$('seladd').disabled=!picks.size;
+  const cur=$('seldeck').value;
+  $('seldeck').innerHTML=Object.keys(decks).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')+'<option value="">Mazo nuevo…</option>';
+  if(decks[cur])$('seldeck').value=cur;
+}
+function endSel(){selecting=false;picks.clear();updateSel()}
+let press=null,pressAt=[0,0],held=false;
+const stopPress=()=>clearTimeout(press);
+$('list').addEventListener('pointerdown',e=>{stopPress();held=false;const t=e.target.closest('.tile[data-n]');if(!t||selecting||e.button)return;
+  pressAt=[e.clientX,e.clientY];press=setTimeout(()=>{held=true;selecting=true;flash='';closeFilters();picks.add(t.dataset.n);updateSel()},500)});
+$('list').addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-pressAt[0],e.clientY-pressAt[1])>10)stopPress()});
+['pointerup','pointercancel','pointerleave','scroll'].forEach(n=>$('list').addEventListener(n,stopPress));
+$('list').addEventListener('contextmenu',e=>e.preventDefault());
+$('list').addEventListener('click',e=>{
+  if(!held&&!selecting)return;
+  e.preventDefault();e.stopPropagation();
+  if(held){held=false;return}
+  const n=e.target.closest('.tile[data-n]')?.dataset.n;if(n===undefined)return;
+  picks.has(n)?picks.delete(n):picks.add(n);updateSel()},true);
+$('selno').onclick=endSel;
+$('seladd').onclick=()=>{
+  let name=$('seldeck').value;
+  if(!name){name=clean(prompt('Nombre del mazo nuevo')||'');if(!name)return;decks[name]=decks[name]||[]}
+  let done=0;
+  for(const n of picks){const c=cards.find(c=>c.name===n&&passes(c,$('fq').value))||cards.find(c=>c.name===n);if(c&&moveToDeck(name,c))done++}
+  flash=`${done===1?'1 carta agregada':done+' cartas agregadas'} a ${name}.`;
+  endSel();save();render();
+};
+function moveToDeck(name,c){
+  const d=decks[name],i=cards.indexOf(c);if(!d||i<0)return false;
   const old=d.find(x=>uid(x)===uid(c)&&x.box===c.box);
   old?old.qty++:d.push({name:c.name,set:c.set,num:c.num,lang:c.lang,foil:c.foil,qty:1,box:c.box,art:c.art,cond:c.cond||'NM'});
   if(--c.qty<1)cards.splice(i,1);
-  save();render();
+  return true;
 }
-function renderPick(){
-  const boxes=[...new Set(cards.map(c=>c.box))].sort(),sel=$('dbox').value,top=$('dpick').scrollTop;
-  $('dbox').innerHTML='<option value="">Todos los contenedores</option>'+boxes.map(b=>`<option>${esc(b)}</option>`).join('');$('dbox').value=boxes.includes(sel)?sel:'';
-  const q=norm($('dq').value),box=$('dbox').value;
-  $('dpick').innerHTML=cards.map((c,i)=>[c,i]).filter(([c])=>norm(c.name).includes(q)&&(!box||c.box===box))
-    .map(([c,i])=>`<div class="it">${img(c)}<div><b>${esc(c.name)}</b><br><small>${esc(c.box)}, ×${c.qty}</small></div><button data-i="${i}">Agregar</button></div>`).join('')||'<p>No hay cartas que coincidan.</p>';
-  $('dpick').scrollTop=top;
-}
+const toDeck=(name,c)=>{if(moveToDeck(name,c)){save();render()}};
 const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function renderDecks(){
   const cur=$('dsel').value,names=Object.keys(decks);
-  $('dsel').innerHTML=names.map(n=>`<option>${esc(n)}</option>`).join('');if(names.includes(cur))$('dsel').value=cur;
-  renderPick();$('dadder').hidden=!names.length;
-  const d=decks[$('dsel').value]||[];
-  $('ddis').hidden=!names.length;
-  $('dtools').hidden=!d.length;renderStats(d);
-  $('dlist').innerHTML=names.length?`<p>${d.reduce((s,c)=>s+c.qty,0)} cartas en el mazo${worth(d)?' · '+euro(worth(d)):''}</p>`+d.map((c,i)=>`<div class="it">${img(c)}<div><b>${esc(c.name)}</b><br>${c.qty} en el mazo · ${priceTag(c)}<br><button data-i="${i}">${c.box?'Devolver una a '+esc(c.box):'Quitar una'}</button></div></div>`).join(''):'<p>Todavía no hay mazos. Creá el primero.</p>';
+  $('dsel').innerHTML=names.length?names.map(n=>`<option>${esc(n)}</option>`).join(''):'<option value="">Sin mazos</option>';if(names.includes(cur))$('dsel').value=cur;
+  const name=$('dsel').value,d=decks[name]||[],qty=d.reduce((s,c)=>s+c.qty,0);
+  if(!names.length)editing=false;
+  $('dview').hidden=editing;$('dmode').hidden=!editing;$('dact').hidden=!names.length;
+  $('dstatb').disabled=$('dexpb').disabled=!d.length;
+  if(!d.length){$('dchart').hidden=$('dexp').hidden=true}
+  renderStats(d);
+  $('dsum').textContent=d.length?`${qty} cartas en el mazo${worth(d)?' · '+euro(worth(d)):''}`:'';
+  $('dlist').innerHTML=!names.length?'<div class="empty"><p>Todavía no hay mazos. Creá uno con «+ Nuevo» o importá una lista.</p><button id="dimp0" class="w">Importar lista</button></div>':
+    d.length?d.map(c=>tile(c,badge(c,c.qty,true),priceTag(c))).join(''):'<p>El mazo está vacío. Tocá «Editar mazo» para sumar cartas.</p>';
+  if(editing)renderEdit(name,d,qty);
 }
-$('dsel').onchange=()=>{$('dpanel').hidden=true;renderDecks()};
-$('dadd').onclick=()=>{const n=clean($('dn').value);if(!n)return;decks[n]=decks[n]||[];$('dn').value='';save();renderDecks();$('dsel').value=n;renderDecks()};
-$('dq').oninput=$('dbox').oninput=renderPick;
-$('dpick').onclick=e=>{const i=e.target.dataset.i;if(i!==undefined)toDeck($('dsel').value,cards[i])};
+// edición: la colección más lo que ya está en el mazo, con − y + en cada carta
+let rows=[];
+function renderEdit(name,d,qty){
+  $('dtitle').textContent=`Editando: ${name} · ${qty}`;
+  const q=$('dq').value,m=new Map(),id=c=>uid(c)+'|'+(c.box||'');
+  cards.forEach(c=>{if(passes(c,q))m.set(id(c),{c,free:c,used:null})});
+  d.forEach(c=>{const x=m.get(id(c));if(x)x.used=c;else if(c.basic?norm(c.name).includes(norm(q)):passes(c,q))m.set(id(c),{c,used:c,free:cards.find(f=>id(f)===id(c))})});
+  rows=[...m.values()].sort((a,b)=>compare(a.c,b.c,$('dsort').value));
+  const top=$('dcards').scrollTop;
+  $('dcards').innerHTML=rows.map(({c,used,free},i)=>{const n=used?.qty||0,basic=used?.basic,left=free?.qty||0;
+    return tile(c,c.foil==='si'?'foil':'',priceTag(c),`<div class="st"><button data-i="${i}" data-d="-1" aria-label="Quitar una" ${n?'':'disabled'}>−</button><b>${n}</b><button data-i="${i}" data-d="1" aria-label="Agregar una" ${basic||left?'':'disabled'}>+</button></div><small class="left">${basic?'Tierra básica':left?'Quedan '+left+' · '+esc(c.box):'No quedan'}</small>`)}).join('')||'<p>No hay cartas que coincidan.</p>';
+  $('dcards').scrollTop=top;
+  if($('fpanel').parentElement.id==='decks')$('fdone').textContent='Listo';
+}
+$('dcards').onclick=e=>{const {i,d}=e.target.dataset;if(i===undefined)return;const name=$('dsel').value,deck=decks[name],{c,used,free}=rows[i];if(!deck)return;
+  if(d==='1'){if(used?.basic)used.qty++;else if(!free||!moveToDeck(name,free))return}
+  else{if(!used)return;if(used.box)toBox(used,used.box,1);if(--used.qty<1)deck.splice(deck.indexOf(used),1)}
+  save();render()};
+const leaveEdit=()=>{editing=false;$('dpanel').hidden=$('dlands').hidden=$('dimp').hidden=true;closeFilters()};
+$('dsel').onchange=()=>{leaveEdit();$('dmsg').textContent='';renderDecks()};
+$('dadd').onclick=()=>{const n=clean(prompt('Nombre del mazo nuevo')||'');if(!n)return;decks[n]=decks[n]||[];save();renderDecks();$('dsel').value=n;editing=true;$('dq').value='';renderDecks()};
+$('dedit').onclick=()=>{editing=true;$('dq').value='';$('dcards').scrollTop=0;renderDecks()};
+$('ddone').onclick=()=>{leaveEdit();renderDecks()};
+$('dq').oninput=$('dsort').oninput=renderDecks;
+const toggleBox=(btn,box)=>$(btn).onclick=()=>{$(box).hidden=!$(box).hidden;$(btn).setAttribute('aria-expanded',!$(box).hidden)};
+toggleBox('dstatb','dchart');toggleBox('dexpb','dexp');
+$('dlandb').onclick=()=>{$('dlands').hidden=!$('dlands').hidden};
+const openImport=()=>{closeFilters();$('dimp').hidden=false};
+$('dimpb').onclick=openImport;$('iclose').onclick=()=>$('dimp').hidden=true;
+$('dlist').onclick=e=>{if(e.target.id==='dimp0')openImport()};
 $('badd').onclick=async()=>{const name=$('dsel').value,d=decks[name],land=$('bland').value,n=Math.min(99,Math.max(1,+$('bqty').value||1));if(!d)return;
   let e=d.find(x=>!x.box&&x.name===land);
   if(!e){try{const c=await api('/cards/named?exact='+land);info[key({set:c.set,num:c.collector_number})]=slim(c);
@@ -564,7 +650,7 @@ $('pradd').onclick=()=>{
     // las básicas normales nunca pasan a la colección; el resto puede volver a un contenedor al desarmar
     if(isBasic(e)&&!isFull(e)){e.box='';e.basic=true}else e.box=name;
     const old=deck.find(x=>uid(x)===uid(e)&&x.box===e.box);old?old.qty+=e.qty:deck.push(e)});
-  preview=null;save();render();$('dsel').value=name;renderDecks();closePre();
+  preview=null;leaveEdit();save();render();$('dsel').value=name;renderDecks();closePre();
   $('msg').textContent=`Mazo “${name}” creado. Lo tenés en Mazos.`;
 };
 $('prlist').onclick=e=>{const i=e.target.dataset.i;if(i!==undefined)showPrecon(found[i])};
@@ -576,11 +662,8 @@ $('sdecks').onclick=e=>{const n=e.target.dataset.n;if(n===undefined)return;close
 $('sadd').onclick=()=>{const n=clean($('snew').value);if(!n)return $('snew').focus();decks[n]=decks[n]||[];closeSheet();toDeck(n,picked)};
 $('sclose').onclick=closeSheet;
 $('sheet').onclick=e=>{if(e.target===$('sheet'))closeSheet()};
-$('dlist').onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;const d=decks[$('dsel').value],c=d[i];
-  if(c.box)toBox(c,c.box,1);
-  if(--c.qty<1)d.splice(i,1);save();render()};
 $('ddis').onclick=()=>{const n=$('dsel').value,d=decks[n];if(!d)return;
-  if(!d.length){if(confirm('¿Eliminar el mazo '+n+'?')){delete decks[n];save();render()}return}
+  if(!d.length){if(confirm('¿Eliminar el mazo '+n+'?')){delete decks[n];leaveEdit();save();render()}return}
   const boxes=[...new Set([...cards,...d].map(c=>c.box).filter(Boolean))].sort();
   $('ddest').innerHTML='<option value="__back">Cada una a su contenedor anterior</option>'+boxes.map(b=>`<option value="b:${esc(b)}">Todas a ${esc(b)}</option>`).join('')+'<option value="__new">Todas a un contenedor nuevo…</option>';
   $('dnew').hidden=true;$('dnew').value='';$('dpanel').hidden=false};
@@ -591,7 +674,7 @@ $('dok').onclick=()=>{const n=$('dsel').value,d=decks[n],v=$('ddest').value;if(!
   if(v==='__new'&&!dest)return $('dnew').focus();
   // las cartas sin contenedor son de mazos antiguos y nunca salieron de la colección
   d.forEach(c=>{if(c.box)toBox(c,dest||c.box,c.qty)});
-  delete decks[n];$('dpanel').hidden=true;save();render()};
+  delete decks[n];leaveEdit();save();render()};
 
 const HEADER='Nombre;idioma;edición;número;arte;foil;contenedor;estado;cantidad';
 const row=c=>[c.name,c.lang,c.set,c.num,c.art||'Normal',c.foil,c.box||'',c.cond||'NM',c.qty];
@@ -726,7 +809,7 @@ $('imake').onclick=()=>{if(!imported)return;
   }
   if($('iwish').checked)imported.miss.forEach(c=>{const old=wish.find(x=>x.name===c.name&&x.set===c.set&&x.num===c.num);if(!old||old.qty<c.qty)addWish(c,c.qty-(old?.qty||0))});
   imported=null;$('ires').hidden=true;$('itext').value=$('iname').value='';$('imsg').textContent=`Mazo “${name}” creado.`;
-  save();render();$('dsel').value=name;renderDecks()};
+  leaveEdit();save();render();$('dsel').value=name;renderDecks()};
 
 function renderStats(d){
   const data=c=>info[key(c)]||{type:'',colors:[],mv:0},land=c=>c.basic||/Land/.test(data(c).type);
@@ -884,6 +967,7 @@ document.addEventListener('keydown',e=>{
 });
 new MutationObserver(()=>{if(!$('result').innerHTML&&stream)$('video').play()}).observe($('result'),{childList:true});
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;
+  closeFilters();endSel();flash='';
   if(t==='scan')startScan();else stopCam();
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));
   document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
@@ -976,13 +1060,13 @@ function connect(pick){
 }
 $('gbtn').onclick=()=>mode==='drive'?connect(false):document.querySelector('nav [data-t=file]').click();
 $('fmode').onchange=e=>setMode(e.target.value);
-document.addEventListener('click',e=>{const t=e.target,w=t.tagName==='IMG'&&t.closest('#list,#dlist,#dpick,#prview,#pv,#wlist,#wfound');
+document.addEventListener('click',e=>{const t=e.target,w=t.tagName==='IMG'&&t.closest('#list,#dlist,#dcards,#prview,#pv,#wlist,#wfound');
   if(!w)return;zName=t.alt;zFrom=w.id;$('zoom').hidden=false;$('zoomrow').innerHTML='';renderZoom();
   const v=[...$('zoomrow').querySelectorAll('.zc')].find(x=>x.querySelector('img').src.split('?')[0]===t.src.split('?')[0]);if(v)$('zoomrow').scrollLeft=v.offsetLeft-$('zoomrow').offsetLeft});
 $('zclose').onclick=closeZoom;
 $('zoom').onclick=e=>{if(e.target.closest('[data-a]'))return cardAction(e);if(!e.target.closest('select,button,p,a,.zt'))closeZoom()};
 $('zoom').onchange=e=>{if(!e.target.classList.contains('zl'))return moveCard(e);if(e.target.value)showLang(e.target);else{const box=e.target.closest('.zc'),k=box.dataset.k,im=box.querySelector('img');delete viewLang[k];delete esView[k];box.querySelector('.zt').innerHTML='';if(im.dataset.own)im.src=im.dataset.own}};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeZoom()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeZoom();closeFilters();endSel()}});
 $('gfolder').onclick=()=>connect(true);
 $('fmode').value=mode;
 if(mode==='local')localStatus();
